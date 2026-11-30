@@ -45,6 +45,8 @@ const DocumentCameraModal = ({
     // 'other' mode — custom name + a list of selected images.
     const [otherName, setOtherName] = useState('');
     const [otherImages, setOtherImages] = useState([]); // [{ file, url }]
+    // Front / Back chosen in this opening, sent only on OK: { [side]: { file, url } }.
+    const [chosen, setChosen] = useState({});
 
     // In-memory previews keyed by `${docName}_${side}` → object URL.
     const previewsRef = useRef({});
@@ -156,6 +158,8 @@ const DocumentCameraModal = ({
             setPendingUrl((url) => { if (url) URL.revokeObjectURL(url); return null; });
             setOtherName('');
             setOtherImages((imgs) => { imgs.forEach(i => i.url && URL.revokeObjectURL(i.url)); return []; });
+            // Closed without OK: nothing of this opening is sent.
+            setChosen((c) => { Object.values(c).forEach((s) => s.url && URL.revokeObjectURL(s.url)); return {}; });
         }
     }, [visible, stopStream]);
 
@@ -197,6 +201,16 @@ const DocumentCameraModal = ({
             reader.readAsDataURL(file);
         });
 
+    // Front / Back: keep the picked side (preview only) until OK.
+    const chooseSide = (side, file) => {
+        if (isSingle) return saveToLocalStorage(side, file);
+        setChosen((c) => {
+            if (c[side]?.url) URL.revokeObjectURL(c[side].url);
+            return { ...c, [side]: { file, url: URL.createObjectURL(file) } };
+        });
+        return undefined;
+    };
+
     const saveToLocalStorage = async (side, file) => {
         const key = `${docName}_${side}`;
         const prevUrl = previewsRef.current[key];
@@ -230,7 +244,7 @@ const DocumentCameraModal = ({
     const handleGalleryChange = (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        saveToLocalStorage(gallerySideRef.current, file);
+        chooseSide(gallerySideRef.current, file);
         if (isSingle) onClose && onClose();
     };
 
@@ -321,8 +335,16 @@ const DocumentCameraModal = ({
         setPendingFile(null);
         setPendingUrl(null);
         setActiveSide(null);
-        saveToLocalStorage(side, fileToSave);
+        chooseSide(side, fileToSave);
         if (isSingle) onClose && onClose();
+    };
+
+    // OK: both sides are submitted together, then the modal closes.
+    const allSidesChosen = !isSingle && sides.every((s) => chosen[s]);
+    const handleOk = async () => {
+        if (!allSidesChosen) return;
+        for (const s of sides) await saveToLocalStorage(s, chosen[s].file);
+        onClose && onClose();
     };
 
     const handleRetake = () => {
@@ -343,6 +365,7 @@ const DocumentCameraModal = ({
     };
 
     const getStoredImage = (side) => {
+        if (chosen[side]) return chosen[side].url;
         if (!docName) return null;
         const key = `${docName}_${side}`;
         return previewsRef.current[key] || localStorage.getItem(key);
@@ -505,6 +528,25 @@ const DocumentCameraModal = ({
                                 );
                             })}
                         </div>
+
+                        {!isSingle ? (
+                            <div className="mt-4 flex flex-col items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    onClick={handleOk}
+                                    disabled={!allSidesChosen}
+                                    style={{
+                                        minWidth: 160, padding: '10px 28px', borderRadius: 10, border: 'none', fontWeight: 700, fontSize: 15, color: '#fff',
+                                        background: allSidesChosen ? COLORS.statusCompleted : '#9CA3AF', cursor: allSidesChosen ? 'pointer' : 'not-allowed',
+                                    }}
+                                >
+                                    OK
+                                </button>
+                                <span className="text-xs" style={{ color: COLORS.textSecondary }}>
+                                    {allSidesChosen ? 'Tap OK to submit both sides' : 'Add the Front Side and the Back Side, then tap OK'}
+                                </span>
+                            </div>
+                        ) : null}
 
                         <input
                             ref={galleryInputRef}

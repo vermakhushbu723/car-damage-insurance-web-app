@@ -18,7 +18,7 @@ import registrationCertificateIcon from '../../../../assets/icons/registration-c
 import repairEstimateIcon from '../../../../assets/icons/repair-estimate.svg';
 import kycIcon from '../../../../assets/icons/kyc.svg';
 import phoneIcon from '../../../../assets/icons/phone.svg';
-import { getSurveyToken, uploadSurveyFile, SURVEY_DOC_TYPES } from '../../../../services/surveyLinkApi';
+import { getCachedSurveyClaim, getSurveyToken, uploadSurveyFile, SURVEY_DOC_TYPES } from '../../../../services/surveyLinkApi';
 
 const DOC_LIST = [
     { id: 'claim_form', icon: claimFormIcon, bgColor: '#8A64FF40', borderColor: '#8A64FF', label: 'Claim Form', desc: 'Insurance Claim Application Form', required: true },
@@ -60,7 +60,21 @@ const DocumentUploadPage = () => {
         });
     };
 
-    const completedCount = Object.keys(uploaded).filter((k) => uploaded[k]).length;
+    // Already in the claim's DMS (this survey link, before a reload) -- types used by one document only.
+    const serverCounts = getCachedSurveyClaim()?.uploaded ?? {};
+    const SERVER_TYPE = { claim_form: 'claim-form', driving_license: 'dl', rc: 'rc', repair_estimate: 'estimate', others: 'other' };
+    const SIDES = ['Front Side', 'Back Side'];
+    /** Submitted = sent in this survey (both sides for Front/Back documents) or already in the DMS. */
+    const isSubmitted = (doc) => {
+        const u = uploaded[doc.id];
+        if (doc.frontBack) {
+            if (u && SIDES.every((s) => u[s])) return true;
+            return (serverCounts[SERVER_TYPE[doc.id]] ?? 0) >= 2;
+        }
+        if (doc.isOther) return (u?.documents?.length ?? 0) > 0 || (serverCounts.other ?? 0) > 0;
+        return !!u || (serverCounts[SERVER_TYPE[doc.id]] ?? 0) > 0;
+    };
+    const completedCount = DOC_LIST.filter(isSubmitted).length;
     const totalCount = DOC_LIST.length;
     const requiredCount = DOC_LIST.filter((d) => d.required).length;
     const optionalCount = DOC_LIST.filter((d) => !d.required).length;
@@ -138,7 +152,7 @@ const DocumentUploadPage = () => {
                 {/* Document Cards */}
                 <div className="flex-1 px-4 mt-4 pb-6 flex flex-col gap-3">
                     {DOC_LIST.map((doc) => {
-                        const isDone = !!uploaded[doc.id];
+                        const isDone = isSubmitted(doc);
                         return (
                             <div
                                 key={doc.id}
@@ -150,8 +164,8 @@ const DocumentUploadPage = () => {
                                             <img src={doc.icon} alt={doc.label} className="w-5 h-5" />
                                         </div>
                                         <span className="font-semibold text-sm" style={{ color: COLORS.textPrimary }}>{doc.label}</span>
-                                        {doc.required ? (
-                                            <img src={greenTickIcon} alt="submited" className="w-5 h-5" />
+                                        {isDone ? (
+                                            <img src={greenTickIcon} alt="submitted" className="w-5 h-5" />
                                         ) : (
                                             <img src={pendingIcon} alt="pending" className="w-5 h-5" />
                                         )}
@@ -159,12 +173,12 @@ const DocumentUploadPage = () => {
                                     <span
                                         className="text-sm px-2 py-0.5 rounded-full border"
                                         style={{
-                                            color: doc.required ? COLORS.textGreen : COLORS.statusPending,
-                                            borderColor: doc.required ? COLORS.statusCompleted : doc.statusCompleted,
-                                            backgroundColor: doc.required ? COLORS.statusCompleted + '20' : COLORS.statusPending + '20',
+                                            color: isDone ? COLORS.textGreen : COLORS.statusPending,
+                                            borderColor: isDone ? COLORS.statusCompleted : COLORS.statusPending,
+                                            backgroundColor: isDone ? COLORS.statusCompleted + '20' : COLORS.statusPending + '20',
                                         }}
                                     >
-                                        {doc.required ? 'Submited' : 'pending'}
+                                        {isDone ? 'Submitted' : 'Pending'}
                                     </span>
                                 </div>
                                 <p className="text-sm mb-3 ml-7" style={{ color: COLORS.textPrimary }}>{doc.desc}</p>
