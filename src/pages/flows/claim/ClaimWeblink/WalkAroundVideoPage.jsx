@@ -15,6 +15,7 @@ import {
 import { COLORS } from '../../../../constants/theme';
 import rightLogo from '../../../../assets/rightlogo.svg';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
+import { cachedLocation, getSurveyLocation, placeLabel } from '../../../../utils/surveyLocation';
 
 /**
  * Walk-Around Video capture page.
@@ -109,7 +110,7 @@ const WalkAroundVideoPage = () => {
     const [recordedUrl, setRecordedUrl] = useState(null);
     const [recBlink, setRecBlink] = useState(true);
     const [dateTime, setDateTime] = useState('');
-    const [geoTag, setGeoTag] = useState('Location: Not available');
+    const [geoTag, setGeoTag] = useState(() => (placeLabel(cachedLocation()) ? `Location: ${placeLabel(cachedLocation())}` : 'Location: Fetching...'));
     const [isRecording, setIsRecording] = useState(false);
 
     // ── Custom playback controls state ─────────────────────────────────────
@@ -134,15 +135,11 @@ const WalkAroundVideoPage = () => {
 
     // ── Geolocation for the "Geo-Tag" label ────────────────────────────────
     useEffect(() => {
-        if (!navigator.geolocation) return;
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                const { latitude, longitude } = pos.coords;
-                setGeoTag(`Location: ${latitude.toFixed(3)}°, ${longitude.toFixed(3)}°`);
-            },
-            () => setGeoTag('Location: Not available'),
-            { timeout: 8000 }
-        );
+        let alive = true;
+        getSurveyLocation().then((loc) => {
+            if (alive) setGeoTag(`Location: ${placeLabel(loc) || 'Not available'}`);
+        });
+        return () => { alive = false; };
     }, []);
 
     // ── REC dot blinker ────────────────────────────────────────────────────

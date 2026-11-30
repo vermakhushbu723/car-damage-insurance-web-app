@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { FaMobileAlt, FaSyncAlt } from 'react-icons/fa';
+import { lockToLandscape, lockToPortrait } from '../../utils/orientation';
 
 /**
  * Route-aware orientation guard.
@@ -44,6 +45,14 @@ const RotatePrompt = ({ toLandscape }) => (
                 Please rotate your device to {toLandscape ? 'landscape' : 'portrait'} mode to continue.
             </p>
             <FaSyncAlt className="animate-spin" style={{ fontSize: 44 }} />
+            {/* Turns the screen by itself where the browser allows it (Android). */}
+            <button
+                type="button"
+                onClick={() => (toLandscape ? lockToLandscape() : lockToPortrait())}
+                style={{ marginTop: 28, padding: '12px 22px', borderRadius: 10, border: '2px solid #fff', background: 'rgba(255,255,255,0.15)', color: '#fff', fontSize: 16, fontWeight: 700 }}
+            >
+                Rotate Automatically
+            </button>
         </div>
     </div>
 );

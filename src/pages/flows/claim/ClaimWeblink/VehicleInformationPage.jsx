@@ -25,6 +25,7 @@ import { COLORS } from '../../../../constants/theme';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import { ROUTES } from './routes';
 import { getCachedSurveyClaim, getSurveyToken, submitSurvey, uploadSurveyFile, urlToBlob } from '../../../../services/surveyLinkApi';
+import { cachedLocation } from '../../../../utils/surveyLocation';
 
 const readJson = (store, key) => {
     try {
@@ -148,6 +149,11 @@ const VehicleInformationPage = () => {
         await submitSurvey({
             owner: readJson(sessionStorage, 'ownerVehicleDetails') ?? {},
             declarations: { customer: customerDeclAccepted, inspector: inspectorDeclAccepted },
+            // Where the survey was done: the place name is shown, lat / long kept for the record.
+            inspection: (() => {
+                const loc = cachedLocation();
+                return loc ? { location: loc.name || '', latitude: loc.lat.toFixed(6), longitude: loc.lng.toFixed(6), gpsAccuracyM: String(loc.accuracy || '') } : {};
+            })(),
             recommendation: surveyRecommendation,
         });
     };

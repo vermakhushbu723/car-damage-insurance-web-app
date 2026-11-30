@@ -14,6 +14,8 @@ import locationIcon from '../../assets/icons/location.svg';
  *   3. If browser permission is denied → user is asked to allow it.
  *   4. On success → `onAllow()` fires and the parent advances the flow.
  */
+import { rememberPosition } from '../../utils/surveyLocation';
+
 const LocationModal = ({ visible, onAllow }) => {
     // 'checking' | 'off' | 'denied' | 'unsupported'
     const [status, setStatus] = useState('checking');
@@ -28,7 +30,10 @@ const LocationModal = ({ visible, onAllow }) => {
         setStatus('checking');
         setErrorMsg('');
         navigator.geolocation.getCurrentPosition(
-            () => {
+            (pos) => {
+                // Kept for the whole survey: the camera pages reuse it instead of
+                // waiting for GPS again, and the place name is looked up now.
+                rememberPosition(pos);
                 onAllow && onAllow();
             },
             (error) => {
@@ -54,7 +59,7 @@ const LocationModal = ({ visible, onAllow }) => {
                     );
                 }
             },
-            { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+            { enableHighAccuracy: true, timeout: 12000, maximumAge: 120000 }
         );
     }, [onAllow]);
 

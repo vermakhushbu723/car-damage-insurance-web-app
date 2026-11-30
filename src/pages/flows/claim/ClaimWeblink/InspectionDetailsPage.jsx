@@ -9,6 +9,7 @@ import { COLORS } from '../../../../constants/theme';
 import { ROUTES } from './routes';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import { getCachedSurveyClaim } from '../../../../services/surveyLinkApi';
+import { lockToLandscape } from '../../../../utils/orientation';
 import insuranceCompanyIcon from '../../../../assets/icons/InsuranceCompany.svg';
 import greenInsuredNameIcon from '../../../../assets/icons/GreenInsuredName.svg';
 import vehicleNumberIcon from '../../../../assets/icons/VehicleNumber.svg';
@@ -97,6 +98,9 @@ const InspectionDetailsPage = () => {
     };
 
     const handleRotateAllow = () => {
+        // A tap: the browser lets us go full screen and turn to landscape now
+        // (Android); elsewhere the customer rotates by hand as before.
+        lockToLandscape();
         setShowRotate(false);
         navigate(ROUTES.PHOTO_CAPTURE_SELECTION);
     };

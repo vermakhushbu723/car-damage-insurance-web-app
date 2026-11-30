@@ -13,6 +13,7 @@ import {
 import { getCenterImage, isAngleSupported } from '../../../../constants/vehicleAssets';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import { FaMobileAlt, FaSyncAlt } from 'react-icons/fa';
+import { getSurveyLocation } from '../../../../utils/surveyLocation';
 
 // Material icons (camera_alt / videocam / check), the ones the IBima Assist app (Flutter) shows.
 const MaterialIcon = ({ d, size, color }) => (
@@ -173,6 +174,9 @@ const PhotoCaptureSelectionPage = () => {
     const submitRoute = null; // flow-local routing
     const [isLandscape, setIsLandscape] = useState(window.innerWidth > window.innerHeight);
     const [view, setView] = useState({ w: window.innerWidth, h: window.innerHeight });
+    // Location (+ place name) ready before the first camera page opens.
+    useEffect(() => { getSurveyLocation(); }, []);
+
     // Size of the diagram area above the strip (measured, like the app's LayoutBuilder).
     const diagramRef = useRef(null);
     const [diagram, setDiagram] = useState({ w: 0, h: 0 });

@@ -8,6 +8,7 @@ import { usePageLoading } from '../../../../hooks/usePageLoading';
 import { selectVehicleCategory } from '../../../../store/vehicleSlice';
 import { getAngleImage, isAngleSupported } from '../../../../constants/vehicleAssets';
 import { unlockOrientation } from '../../../../utils/orientation';
+import { cachedLocation, getSurveyLocation, placeLabel } from '../../../../utils/surveyLocation';
 
 // Helper function to create a precise mask that fits the outline of the vehicle frame.
 // Uses a flood-fill algorithm from the edges to find the "outside" of the frame,
@@ -128,7 +129,8 @@ const CameraCapturePage = () => {
     const [capturedImage, setCapturedImage] = useState(null);
     const [isCapturing, setIsCapturing] = useState(false);
     const [error, setError] = useState(null);
-    const [location, setLocation] = useState('Fetching...');
+    // Place name of the survey location (lat / long kept in the background).
+    const [location, setLocation] = useState(() => placeLabel(cachedLocation()) || 'Fetching...');
     const [dateTime, setDateTime] = useState('');
     // Match PhotoCaptureSelectionPage: photo capture must happen in
     // landscape. Used to gate the camera-start effect *and* the render —
@@ -170,12 +172,17 @@ const CameraCapturePage = () => {
         // — otherwise the user would be trapped on the "rotate device" prompt
         // because the browser keeps reporting portrait dimensions.
         unlockOrientation();
+        // Settle first: while the phone turns, the size changes several times,
+        // and each flip used to stop and restart the camera.
+        let t = null;
         const checkOrientation = () => {
-            setIsLandscape(window.innerWidth > window.innerHeight);
+            clearTimeout(t);
+            t = setTimeout(() => setIsLandscape(window.innerWidth > window.innerHeight), 250);
         };
         window.addEventListener('resize', checkOrientation);
         window.addEventListener('orientationchange', checkOrientation);
         return () => {
+            clearTimeout(t);
             window.removeEventListener('resize', checkOrientation);
             window.removeEventListener('orientationchange', checkOrientation);
         };
@@ -221,15 +228,13 @@ const CameraCapturePage = () => {
 
     // ── Geolocation ────────────────────────────────────────────────────────
     useEffect(() => {
-        if (!navigator.geolocation) { setLocation('Not supported'); return; }
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                const { latitude, longitude } = pos.coords;
-                setLocation(`${latitude.toFixed(4)}°N, ${longitude.toFixed(4)}°E`);
-            },
-            () => setLocation('Location unavailable'),
-            { timeout: 8000 }
-        );
+        // The survey's location, taken once (Inspection Details) and reused:
+        // no new GPS wait on every angle.
+        let alive = true;
+        getSurveyLocation().then((loc) => {
+            if (alive) setLocation(placeLabel(loc) || 'Location unavailable');
+        });
+        return () => { alive = false; };
     }, []);
 
     // ── Get camera stream ──────────────────────────────────────────────────
@@ -238,8 +243,10 @@ const CameraCapturePage = () => {
             throw Object.assign(new Error('Not supported'), { name: 'NotSupportedError' });
         }
         try {
+            // 'ideal' (not 'exact') back camera: phones without an exact match
+            // used to fail first and then open the camera on a second try.
             return await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: { exact: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
                 audio: false,
             });
         } catch {
