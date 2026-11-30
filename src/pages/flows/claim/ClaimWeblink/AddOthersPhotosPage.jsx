@@ -16,6 +16,8 @@ import bgWindshield2 from '../../../../assets/instruction-bg/WINDSHIELD2.png';
 import bgSelfie from '../../../../assets/instruction-bg/Selfie-along-with-the-veichle.jpg';
 import bgOpenHood from '../../../../assets/instruction-bg/Open-hood.png';
 import bgTyre from '../../../../assets/instruction-bg/tyre.png';
+import { FaCamera } from 'react-icons/fa';
+import { COLORS } from '../../../../constants/theme';
 
 const AddOthersPhotosPage = () => {
     usePageLoading();
@@ -64,7 +66,6 @@ const AddOthersPhotosPage = () => {
         navigate(ROUTES.VEHICLE_INFORMATION);
     };
 
-    const progressPercentage = 48;
 
     // Next empty sub-slot for a card (windshield has 2, tyre has 4).
     const nextSlotKey = (card) => {
@@ -84,6 +85,10 @@ const AddOthersPhotosPage = () => {
         { key: 'tyre-number', title: 'Take a close-up of the tyre numbers', slots: [{ key: 'tyre-1', bg: bgTyre }, { key: 'tyre-2', bg: bgTyre }, { key: 'tyre-3', bg: bgTyre }, { key: 'tyre-4', bg: bgTyre }] },
     ];
 
+    // Progress: cards with every photo taken.
+    const cardsDone = photoCards.filter((card) => card.slots.every((s) => capturedPhotos[s.key])).length;
+    const progressPercentage = Math.round((cardsDone / photoCards.length) * 100);
+
     return (
         <div className="min-h-screen flex flex-col bg-white">
             {/* Header */}
@@ -92,7 +97,7 @@ const AddOthersPhotosPage = () => {
             {/* Page Title */}
             <PageTitleBar
                 title="Add Others Photos"
-                onBack={() => navigate(-1)}
+                onBack={() => navigate(ROUTES.PHOTO_CAPTURE_SELECTION)}
             />
 
             {/* Main Content */}
@@ -101,7 +106,7 @@ const AddOthersPhotosPage = () => {
                 <div className="mb-6">
                     <div className="flex justify-between items-center mb-2">
                         <span className="text-sm font-medium">
-                            3 Of 7 Completed
+                            {cardsDone} Of {photoCards.length} Completed
                         </span>
 
                         <span className="text-sm font-medium">
@@ -124,31 +129,53 @@ const AddOthersPhotosPage = () => {
                         return (
                             <div
                                 key={card.key}
-                                className="flex flex-col bg-blue-100 rounded-xl overflow-hidden p-3 gap-2"
+                                className="flex flex-col rounded-xl overflow-hidden p-3 gap-2.5"
+                                style={{ background: '#DBEAFE' }}
                             >
-                                <p className="text-gray-400 text-sm font-medium">
+                                <p className="text-sm font-semibold" style={{ color: COLORS.textPrimary }}>
                                     {card.title}
                                 </p>
 
-                                {/* Sub-slots: instruction guide at low opacity until the
-                                    user captures that photo. Tap a slot to (re)capture it. */}
-                                <div style={{ display: 'flex', gap: 6 }}>
-                                    {card.slots.map((slot) => (
-                                        <div
-                                            key={slot.key}
-                                            onClick={() => handlePhotoCapture(slot.key)}
-                                            className="bg-gray-200 rounded-md overflow-hidden"
-                                            style={{ flex: 1, aspectRatio: multi ? '1 / 1' : '16 / 9', cursor: 'pointer' }}
-                                        >
-                                            <img
-                                                src={capturedPhotos[slot.key] || slot.bg}
-                                                alt={card.title}
-                                                className="w-full h-full object-cover"
-                                                style={capturedPhotos[slot.key] ? undefined : { opacity: 0.4 }}
-                                            />
+                                {/* One row per photo: the sample shot | your photo (tap to capture). */}
+                                {card.slots.map((slot, i) => {
+                                    const shot = capturedPhotos[slot.key];
+                                    return (
+                                        <div key={slot.key} style={{ display: 'flex', gap: 10 }}>
+                                            <div style={{ flex: 1, minWidth: 0 }}>
+                                                <div style={{ aspectRatio: '4 / 3', borderRadius: 6, overflow: 'hidden', background: '#E5E7EB' }}>
+                                                    <img src={slot.bg} alt="Sample" className="w-full h-full object-cover" />
+                                                </div>
+                                                <p className="text-center" style={{ margin: '4px 0 0', fontSize: 11, color: COLORS.textSecondary }}>
+                                                    {multi ? `Sample ${i + 1}` : 'Sample'}
+                                                </p>
+                                            </div>
+                                            <div style={{ flex: 1, minWidth: 0, cursor: 'pointer' }} onClick={() => handlePhotoCapture(slot.key)}>
+                                                <div
+                                                    style={{
+                                                        aspectRatio: '4 / 3', borderRadius: 6, overflow: 'hidden', background: '#fff',
+                                                        border: shot ? 'none' : '1px solid #93C5FD',
+                                                        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4,
+                                                    }}
+                                                >
+                                                    {shot ? (
+                                                        <img src={shot} alt="Your photo" className="w-full h-full object-cover" />
+                                                    ) : (
+                                                        <>
+                                                            <FaCamera style={{ fontSize: 22, color: COLORS.primary }} />
+                                                            <span style={{ fontSize: 12, color: COLORS.primary }}>Tap to capture</span>
+                                                        </>
+                                                    )}
+                                                </div>
+                                                <p
+                                                    className="text-center"
+                                                    style={{ margin: '4px 0 0', fontSize: 11, color: shot ? COLORS.statusCompleted : COLORS.textSecondary, fontWeight: shot ? 600 : 400 }}
+                                                >
+                                                    {shot ? 'Your photo' : 'Not captured yet'}
+                                                </p>
+                                            </div>
                                         </div>
-                                    ))}
-                                </div>
+                                    );
+                                })}
 
                                 <BottomButton
                                     label="Capture"

@@ -266,10 +266,9 @@ const PhotoCaptureSelectionPage = () => {
         // claim-flow so /damage-review stays accessible.
         const effectiveOption = workflowOption || WORKFLOW_TYPES.OPTION_GROUP_1;
         if (!workflowOption) dispatch(setOption(effectiveOption));
-        const destination = submitRoute
-            || (effectiveOption === WORKFLOW_TYPES.OPTION_GROUP_2
-                ? ROUTES.ADD_OTHERS_PHOTOS
-                : ROUTES.ADD_DAMAGE_PHOTOS);
+        // Same flow as the pre-inspection app: Add Others Photos -> Vehicle
+        // Information (declarations + signatures) -> submit.
+        const destination = submitRoute || ROUTES.ADD_OTHERS_PHOTOS;
         navigate(destination);
     };
 

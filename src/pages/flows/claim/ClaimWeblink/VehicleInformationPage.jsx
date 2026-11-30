@@ -164,6 +164,10 @@ const VehicleInformationPage = () => {
             alert('Please capture both signatures');
             return;
         }
+        if (surveyRecommendation === 'pending') {
+            alert('Please choose whether this preinspection is recommended');
+            return;
+        }
         if (submitting) return;
         if (getSurveyToken()) {
             setSubmitError('');

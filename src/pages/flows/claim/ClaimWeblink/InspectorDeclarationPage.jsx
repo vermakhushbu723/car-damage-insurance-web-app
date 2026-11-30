@@ -38,7 +38,7 @@ const InspectorDeclarationPage = () => {
                 </label>
                 <button
                     type="button"
-                    onClick={() => { try { sessionStorage.setItem('decl_inspector', '1'); } catch { /* ignore */ } navigate(ROUTES.VEHICLE_INFORMATION); }}
+                    onClick={() => { try { sessionStorage.setItem('decl_inspector', '1'); } catch { /* ignore */ } if ((window.history.state?.idx ?? 0) > 0) navigate(-1); else navigate(ROUTES.VEHICLE_INFORMATION, { replace: true }); }}
                     disabled={!agreed}
                     style={{
                         marginTop: 32,
