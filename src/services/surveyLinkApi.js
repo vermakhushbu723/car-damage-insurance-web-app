@@ -53,13 +53,13 @@ export const getCachedSurveyClaim = () => {
 };
 
 /** GET the intimation details the call center entered for this link. */
-/** The insurer this survey web app is branded for (header logo); shown as "Insurer" on every page. */
+/** Shown when no claim is open (no survey link): the default insurer of the header. */
 export const INSURER_BRAND = import.meta.env.VITE_INSURER_NAME || 'United India Insurance Co. Ltd.';
 
 export async function fetchSurveyClaim(token = getSurveyToken()) {
     if (!token) return null;
-    const raw = await parseOrThrow(await fetch(`${BASE_URL}/survey/${encodeURIComponent(token)}`));
-    const claim = { ...raw, insurer: { ...(raw?.insurer ?? {}), name: INSURER_BRAND } };
+    // The insurer chosen on the call center's Intimation (header + "Insurer" on every page).
+    const claim = await parseOrThrow(await fetch(`${BASE_URL}/survey/${encodeURIComponent(token)}`));
     try {
         sessionStorage.setItem(CLAIM_KEY, JSON.stringify(claim));
     } catch {
