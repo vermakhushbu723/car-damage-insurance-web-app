@@ -87,7 +87,8 @@ const ClaimStartPage = () => {
         fetchSurveyClaim(token)
             .then((c) => {
                 setClaim(c);
-                if (c?.submittedAt && c?.status !== 'Closed') {
+                // Survey in, repair photos / bill still to come: the SUBMITTED card (Continue -> repair pages).
+                if (c?.submittedAt && !c?.repairCompletedAt && c?.status !== 'Closed') {
                     navigate(ROUTES.SUBMITTED, { replace: true });
                     return;
                 }
@@ -165,6 +166,11 @@ const ClaimStartPage = () => {
                             The survey for this claim{claim?.claimNo ? ` (${claim.claimNo})` : ''} was already submitted
                             {submittedOn ? ` on ${submittedOn}` : ''}. You do not need to fill it again.
                         </p>
+                        {claim?.repairCompletedAt ? (
+                            <p className="mt-1 text-sm" style={{ color: COLORS.textPrimary }}>
+                                Your repair / reinspection photos and repair bill are also received.
+                            </p>
+                        ) : null}
                         <p className="mt-2 text-xs" style={{ color: COLORS.textSecondary }}>
                             Thank you! Our team will contact you if anything more is needed.
                         </p>

@@ -108,7 +108,7 @@ export const surveyFileUrl = (path) => (path && path.startsWith('/') ? `${BASE_U
  * Uploads the repair / reinspection photos (data URLs) and the repair bills
  * (data URL or File) to the DMS, then hands them in. onStep(text) shows progress.
  */
-export async function uploadRepair({ photos = [], bills = [] }, onStep = () => {}) {
+export async function uploadRepair({ photos = [], bills = [], final = false }, onStep = () => {}) {
     const items = [
         ...photos.filter(Boolean).map((src, i) => ({ type: 'repair-photos', src, name: `repair-photo-${i + 1}` })),
         ...bills.filter(Boolean).map((src, i) => ({ type: 'repair-bill', src, name: `repair-bill-${i + 1}` })),
@@ -122,23 +122,23 @@ export async function uploadRepair({ photos = [], bills = [] }, onStep = () => {
         await uploadSurveyFile(it.type, blob, it.src instanceof File ? it.src.name : `${it.name}${ext(blob.type)}`);
     }
     onStep('Submitting...');
-    return submitRepair();
+    return submitRepair({ final });
 }
 
 /**
  * After the survey: the under repair / reinspection photos (repair-photos) and the
  * repair bill (repair-bill) are uploaded with uploadSurveyFile, then handed in here.
  */
-export async function submitRepair(token = getSurveyToken()) {
+export async function submitRepair({ final = false } = {}, token = getSurveyToken()) {
     const res = await fetch(`${BASE_URL}/survey/${encodeURIComponent(token)}/repair`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: '{}',
+        body: JSON.stringify({ final }),
     });
     const body = await parseOrThrow(res);
     try {
         const c = getCachedSurveyClaim();
-        if (c) sessionStorage.setItem(CLAIM_KEY, JSON.stringify({ ...c, repairSubmittedAt: body?.submittedAt || new Date().toISOString() }));
+        if (c) sessionStorage.setItem(CLAIM_KEY, JSON.stringify({ ...c, repairSubmittedAt: body?.submittedAt || new Date().toISOString(), repairCompletedAt: body?.completedAt || c.repairCompletedAt || null }));
     } catch {
         /* ignore */
     }

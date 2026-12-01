@@ -168,7 +168,8 @@ const ReinspectionPhotosPage = () => {
             return;
         }
         setSending('');
-        navigate(ROUTES.SUBMITTED, { replace: true, state: { repairDone: true } });
+        // Next: the repair bill page (the last page of the link).
+        navigate(ROUTES.REPAIR_SUBMISSION, { replace: true });
     };
 
     // ── Status badge ──────────────────────────────────────────────────────

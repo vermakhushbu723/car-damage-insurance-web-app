@@ -113,14 +113,15 @@ const RepairSubmissionPage = () => {
         }
         setSendError('');
         try {
-            if (getSurveyToken()) await uploadRepair({ photos: [reinspectionPhoto, ...extraPhotos], bills: [billPhoto] }, setSending);
+            if (getSurveyToken()) await uploadRepair({ photos: [reinspectionPhoto, ...extraPhotos], bills: [billPhoto], final: true }, setSending);
         } catch (e) {
             setSending('');
             setSendError(e.message || 'Could not submit. Please try again.');
             return;
         }
         setSending('');
-        navigate(ROUTES.SUBMITTED, { replace: true, state: { repairDone: true } });
+        // All done: the link's start page shows "Form Already Submitted".
+        navigate(ROUTES.CLAIM_START, { replace: true });
     };
 
     return (
