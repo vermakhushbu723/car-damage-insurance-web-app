@@ -179,20 +179,32 @@ const WalkAroundVideoPage = () => {
         if (!navigator.mediaDevices?.getUserMedia) {
             throw Object.assign(new Error('Not supported'), { name: 'NotSupportedError' });
         }
-        try {
-            return await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: { exact: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-                audio: true,
-            });
-        } catch {
-            return await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        // Back camera with sound first; then any camera; then without the mic
+        // (a laptop / phone without a mic, or the mic blocked, still records the video).
+        const back = { facingMode: { exact: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } };
+        const tries = [
+            { video: back, audio: true },
+            { video: true, audio: true },
+            { video: back, audio: false },
+            { video: true, audio: false },
+        ];
+        let firstError = null;
+        for (const constraints of tries) {
+            try {
+                return await navigator.mediaDevices.getUserMedia(constraints);
+            } catch (err) {
+                // the camera itself is blocked: no point asking again without the mic
+                if (!firstError || firstError.name === 'OverconstrainedError') firstError = err;
+                if (constraints.audio === false && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) break;
+            }
         }
+        throw firstError;
     };
 
     const getErrorMessage = (err) => {
         if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')
-            return 'Camera & mic permission denied. Allow access and try again.';
-        if (err.name === 'NotFoundError') return 'No camera found on this device.';
+            return 'Camera permission is blocked. Tap the camera / lock icon next to the website address, choose Allow for the camera, then tap Try Again.';
+        if (err.name === 'NotFoundError' || err.name === 'OverconstrainedError') return 'No camera found on this device. Please open this link on your mobile phone.';
         if (err.name === 'NotReadableError') return 'Camera busy. Close other camera apps and try again.';
         if (err.name === 'NotSupportedError') return 'Camera not supported in this browser.';
         if (err.name === 'SecurityError') return 'Camera needs HTTPS.';
@@ -244,7 +256,9 @@ const WalkAroundVideoPage = () => {
                 }
 
                 // Pick a MediaRecorder mime the browser supports.
-                const candidates = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+                const candidates = stream.getAudioTracks().length
+                    ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']
+                    : ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4']; // no mic: video only
                 const mime = candidates.find((c) => window.MediaRecorder && MediaRecorder.isTypeSupported(c)) || '';
                 const recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
                 chunksRef.current = [];
@@ -420,8 +434,14 @@ const WalkAroundVideoPage = () => {
                         <p style={{ color: '#dc2626', fontWeight: 700, fontSize: 18, marginBottom: 8 }}>Camera Access Required</p>
                         <p style={{ color: '#374151', fontSize: 13, marginBottom: 16, lineHeight: 1.6 }}>{cameraError}</p>
                         <button
+                            onClick={() => window.location.reload()}
+                            style={{ width: '100%', padding: 12, background: COLORS.btnPrimary, color: '#fff', border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer', marginBottom: 10 }}
+                        >
+                            Try Again
+                        </button>
+                        <button
                             onClick={handleBack}
-                            style={{ width: '100%', padding: 12, background: COLORS.btnPrimary, color: '#fff', border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
+                            style={{ width: '100%', padding: 12, background: '#fff', color: COLORS.btnPrimary, border: `1.5px solid ${COLORS.btnPrimary}`, borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
                         >
                             Go Back
                         </button>
