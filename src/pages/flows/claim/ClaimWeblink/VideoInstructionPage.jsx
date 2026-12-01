@@ -21,21 +21,14 @@ const Video360Mark = () => (
 
 /**
  * Before the walk-around video: "capture a 360° video of the vehicle slowly".
- * Continue -> the video camera (then Vehicle Information); a video already
- * recorded on the photo board goes straight on to Vehicle Information.
+ * Continue -> the video camera -> Next -> Vehicle Information.
  */
 const VideoInstructionPage = () => {
     usePageLoading();
     const navigate = useNavigate();
 
-    const handleContinue = () => {
-        let recorded = '';
-        try {
-            recorded = localStorage.getItem('walk_around_video_url') || '';
-        } catch { /* ignore */ }
-        if (recorded) navigate(ROUTES.VEHICLE_INFORMATION);
-        else navigate(ROUTES.WALK_AROUND_VIDEO, { state: { nextTo: ROUTES.VEHICLE_INFORMATION } });
-    };
+    // Always the video camera next; its Next button goes on to Vehicle Information.
+    const handleContinue = () => navigate(ROUTES.WALK_AROUND_VIDEO, { state: { nextTo: ROUTES.VEHICLE_INFORMATION } });
 
     return (
         <div style={{ minHeight: '100vh', background: '#00A0FE', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>

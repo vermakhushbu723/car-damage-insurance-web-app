@@ -706,7 +706,7 @@ const WalkAroundVideoPage = () => {
                         onClick={handleSave}
                         style={{ flex: 1, padding: 14, background: COLORS.btnPrimary, color: '#fff', border: 'none', borderRadius: 12, fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
                     >
-                        Save & Continue
+                        {routeState?.nextTo ? 'Next' : 'Save & Continue'}
                     </button>
                 </div>
             )}
