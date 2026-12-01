@@ -6,7 +6,8 @@ import { isSurveySubmitted } from '../../../../services/surveyLinkApi';
 
 /** Survey link already submitted: the form pages go back to the start page ("Form Already Submitted"). */
 const SurveyGuard = ({ element }) => (isSurveySubmitted() ? <Navigate to={ROUTES.CLAIM_START} replace /> : element);
-const OPEN = [ROUTES.LOGIN, ROUTES.DASHBOARD, ROUTES.CLAIM_START, ROUTES.SUBMITTED];
+// Open after the survey is submitted too: the Submitted card and the repair / reinspection pages.
+const OPEN = [ROUTES.LOGIN, ROUTES.DASHBOARD, ROUTES.CLAIM_START, ROUTES.SUBMITTED, ROUTES.REINSPECTION_PHOTOS, ROUTES.REPAIR_SUBMISSION];
 import LoginPage from './LoginPage';
 import DashboardPage from './DashboardPage';
 import ClaimStartPage from './ClaimStartPage';
@@ -16,6 +17,7 @@ import InspectionDetailsPage from './InspectionDetailsPage';
 import PhotoCaptureSelectionPage from './PhotoCaptureSelectionPage';
 import CameraCapturePage from './CameraCapturePage';
 import WalkAroundVideoPage from './WalkAroundVideoPage';
+import VideoInstructionPage from './VideoInstructionPage';
 import AddDamagePhotosPage from './AddDamagePhotosPage';
 import AddOthersPhotosPage from './AddOthersPhotosPage';
 import DamageReviewPage from './DamageReviewPage';
@@ -36,6 +38,7 @@ const routes = [
     { path: ROUTES.PHOTO_CAPTURE_SELECTION, element: <PhotoCaptureSelectionPage /> },
     { path: ROUTES.CAMERA_CAPTURE, element: <ProtectedCameraRoute element={<CameraCapturePage />} /> },
     { path: ROUTES.WALK_AROUND_VIDEO, element: <WalkAroundVideoPage /> },
+    { path: ROUTES.VIDEO_INSTRUCTION, element: <VideoInstructionPage /> },
     { path: ROUTES.ADD_DAMAGE_PHOTOS, element: <AddDamagePhotosPage /> },
     { path: ROUTES.ADD_OTHERS_PHOTOS, element: <AddOthersPhotosPage /> },
     { path: ROUTES.DAMAGE_REVIEW, element: <DamageReviewPage /> },

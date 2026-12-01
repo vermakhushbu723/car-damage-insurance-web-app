@@ -16,6 +16,7 @@ export const ROUTES = {
     PHOTO_CAPTURE_SELECTION: '/photo-capture-selection',
     CAMERA_CAPTURE: '/camera-capture/:angle',
     WALK_AROUND_VIDEO: '/walk-around-video',
+    VIDEO_INSTRUCTION: '/video-instruction',
     ADD_DAMAGE_PHOTOS: '/add-damage-photos',
     ADD_OTHERS_PHOTOS: '/add-others-photos',
     CUSTOMER_DECLARATION: '/customer-declaration',

@@ -316,7 +316,8 @@ const PhotoCaptureSelectionPage = () => {
                 (() => {
                     const ring = RING_POINTS.filter((p) => isAngleSupported(vehicleCategory, p.id));
                     const shotDone = (id) => (id === 'video' ? hasVideo : !!capturedPhotos[id]);
-                    const boardDone = ring.every((p) => shotDone(p.id)) && EXTRA_SHOTS.every((s) => shotDone(s.id));
+                    // The walk-around video is optional here: the 360° video step after the damage photos asks for it.
+                    const boardDone = ring.every((p) => shotDone(p.id)) && EXTRA_SHOTS.every((s) => s.id === 'video' || shotDone(s.id));
                     const w = diagram.w;
                     const h = diagram.h;
                     const markerSize = Math.min(Math.max(Math.min(w, h) * 0.13, 34), 52);

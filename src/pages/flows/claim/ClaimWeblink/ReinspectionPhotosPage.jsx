@@ -5,6 +5,8 @@ import AppHeader from '../../../../components/common/AppHeader';
 import DocumentCameraModal from '../../../../components/modals/DocumentCameraModal';
 import { COLORS } from '../../../../constants/theme';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
+import { ROUTES } from './routes';
+import { fetchSurveyClaim, getSurveyToken, surveyFileUrl, uploadRepair } from '../../../../services/surveyLinkApi';
 import galleryIcon from '../../../../assets/icons/GALLERY.svg';
 import fileIcon from '../../../../assets/icons/FILE.svg';
 import cameraIcon from '../../../../assets/icons/CAMERA_ICON.svg';
@@ -41,12 +43,20 @@ const ReinspectionPhotosPage = () => {
             (p) => typeof p === 'string' && p.startsWith('data:')
         );
         setVehiclePhotos(photoArray);
+        // After Submit Survey the photos are in the DMS: show those.
+        if (!photoArray.length && getSurveyToken()) {
+            fetchSurveyClaim()
+                .then((c) => setVehiclePhotos((c?.photos ?? []).map((p) => surveyFileUrl(p.url))))
+                .catch(() => {});
+        }
     }, []);
 
     const [reinspectionPhoto, setReinspectionPhoto] = useState(null); // base64 or null
     const [reinspectionStatus, setReinspectionStatus] = useState('required'); // 'required' | 'submitted'
     const [billFile, setBillFile] = useState(null);
-    const [billStatus, setBillStatus] = useState('required'); // 'required' | 'submitted' | 'pending'
+    const [billStatus, setBillStatus] = useState('pending'); // 'required' | 'submitted' | 'pending'
+    const [sending, setSending] = useState('');
+    const [sendError, setSendError] = useState('');
     const [extraPhotos, setExtraPhotos] = useState([]);
     const [camTarget, setCamTarget] = useState(null); // 'reinspection' | 'bill' | 'more' | null
 
@@ -87,7 +97,7 @@ const ReinspectionPhotosPage = () => {
                 reader.onload = (ev) => onCapture(ev.target.result);
                 reader.readAsDataURL(file);
             } else {
-                onCapture(file.name); // PDF — just store name
+                onCapture(file); // PDF: the file itself (uploaded on Submit)
             }
         };
         input.click();
@@ -100,7 +110,13 @@ const ReinspectionPhotosPage = () => {
         input.onchange = (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            onCapture(file.name);
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (ev) => onCapture(ev.target.result);
+                reader.readAsDataURL(file);
+            } else {
+                onCapture(file);
+            }
         };
         input.click();
     };
@@ -133,18 +149,26 @@ const ReinspectionPhotosPage = () => {
     };
 
     const handleBillFile = () => {
-        triggerFile((name) => { setBillFile(name); setBillStatus('submitted'); });
+        triggerFile((data) => { setBillFile(data); setBillStatus('submitted'); });
     };
 
-    const handleSubmit = () => {
-        // This is the last page in the flow — wipe every form-related cache so
-        // the next session starts clean.
-        try {
-            localStorage.clear();
-        } catch (e) {
-            console.warn('localStorage.clear failed:', e);
+    /** Photos + bill -> the claim's DMS (repair-photos / repair-bill), then handed in. */
+    const handleSubmit = async () => {
+        if (sending) return;
+        if (!reinspectionPhoto && !extraPhotos.length) {
+            setSendError('Add the under repair / reinspection photo first.');
+            return;
         }
-        navigate('/claim-weblink/repair-submission');
+        setSendError('');
+        try {
+            if (getSurveyToken()) await uploadRepair({ photos: [reinspectionPhoto, ...extraPhotos], bills: [billFile] }, setSending);
+        } catch (e) {
+            setSending('');
+            setSendError(e.message || 'Could not submit. Please try again.');
+            return;
+        }
+        setSending('');
+        navigate(ROUTES.SUBMITTED, { replace: true, state: { repairDone: true } });
     };
 
     // ── Status badge ──────────────────────────────────────────────────────
@@ -315,9 +339,9 @@ const ReinspectionPhotosPage = () => {
                     </div>
 
                     {/* File preview */}
-                    {billFile && typeof billFile === 'string' && !billFile.startsWith('data:') && (
+                    {billFile instanceof File && (
                         <div style={{ marginBottom: 10, padding: '8px 12px', background: '#fff', borderRadius: 8, fontSize: 13, color: COLORS.textSecondary, display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <FaFileAlt /> {billFile}
+                            <FaFileAlt /> {billFile.name}
                         </div>
                     )}
                     {billFile && typeof billFile === 'string' && billFile.startsWith('data:image') && (
@@ -390,9 +414,14 @@ const ReinspectionPhotosPage = () => {
                 maxWidth: 448,
                 // margin: '0 auto',
             }}>
+                {sending || sendError ? (
+                    <p style={{ margin: '0 0 8px', textAlign: 'center', fontSize: 13, color: sendError ? '#B91C1C' : COLORS.textPrimary }}>{sendError || sending}</p>
+                ) : null}
                 <button
                     onClick={handleSubmit}
+                    disabled={!!sending}
                     style={{
+                        opacity: sending ? 0.7 : 1,
                         width: '100%', padding: '15px 0',
                         background: COLORS.btnPrimary, color: '#fff',
                         border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer',

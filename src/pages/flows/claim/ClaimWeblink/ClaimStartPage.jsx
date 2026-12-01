@@ -87,6 +87,10 @@ const ClaimStartPage = () => {
         fetchSurveyClaim(token)
             .then((c) => {
                 setClaim(c);
+                if (c?.submittedAt && c?.status !== 'Closed') {
+                    navigate(ROUTES.SUBMITTED, { replace: true });
+                    return;
+                }
                 setError(c?.submittedAt ? 'This survey is already submitted. Thank you!' : c?.status === 'Closed' ? 'This claim is closed.' : '');
             })
             .catch((e) => setError(e.message || 'This survey link is not valid.'));

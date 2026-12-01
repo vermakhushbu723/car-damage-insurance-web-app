@@ -10,6 +10,7 @@ export const ROUTES = {
     PHOTO_CAPTURE_SELECTION: '/claim-weblink/photo-capture-selection',
     CAMERA_CAPTURE: '/claim-weblink/camera-capture/:angle',
     WALK_AROUND_VIDEO: '/claim-weblink/walk-around-video',
+    VIDEO_INSTRUCTION: '/claim-weblink/video-instruction',
     ADD_DAMAGE_PHOTOS: '/claim-weblink/add-damage-photos',
     ADD_OTHERS_PHOTOS: '/claim-weblink/add-others-photos',
     DAMAGE_REVIEW: '/claim-weblink/damage-review',

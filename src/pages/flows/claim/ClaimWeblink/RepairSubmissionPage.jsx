@@ -5,6 +5,8 @@ import AppHeader from '../../../../components/common/AppHeader';
 import DocumentCameraModal from '../../../../components/modals/DocumentCameraModal';
 import { COLORS } from '../../../../constants/theme';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
+import { ROUTES } from './routes';
+import { getSurveyToken, uploadRepair } from '../../../../services/surveyLinkApi';
 
 const TOTAL_EXPECTED = 12;
 
@@ -37,7 +39,8 @@ const RepairSubmissionPage = () => {
     const [billStatus, setBillStatus] = useState('required');
     const [extraPhotos, setExtraPhotos] = useState([]);
     const [camTarget, setCamTarget] = useState(null); // 'reinspection' | 'bill' | 'more' | null
-    const [submitToast, setSubmitToast] = useState(false);
+    const [sending, setSending] = useState('');
+    const [sendError, setSendError] = useState('');
 
     const uploadedCount = (reinspectionPhoto ? 1 : 0) + extraPhotos.length + (billPhoto ? 1 : 0);
     const progress = Math.min((uploadedCount / TOTAL_EXPECTED) * 100, 100);
@@ -97,17 +100,27 @@ const RepairSubmissionPage = () => {
     const handleBillGallery = () =>
         triggerGallery((d) => { setBillPhoto(d); setBillStatus('submitted'); });
 
-    const handleSubmit = () => {
-        setSubmitToast(true);
-        // Show the confirmation toast briefly, then clear cache + continue.
-        setTimeout(() => {
-            try {
-                localStorage.clear();
-            } catch (e) {
-                console.warn('localStorage.clear failed:', e);
-            }
-            navigate('/claim-weblink/dashboard');
-        }, 1400);
+    /** Photos + bill -> the claim's DMS (repair-photos / repair-bill), then handed in. */
+    const handleSubmit = async () => {
+        if (sending) return;
+        if (!reinspectionPhoto && !extraPhotos.length) {
+            setSendError('Add the under repair / reinspection photo first.');
+            return;
+        }
+        if (!billPhoto) {
+            setSendError('Add the repair bill / invoice.');
+            return;
+        }
+        setSendError('');
+        try {
+            if (getSurveyToken()) await uploadRepair({ photos: [reinspectionPhoto, ...extraPhotos], bills: [billPhoto] }, setSending);
+        } catch (e) {
+            setSending('');
+            setSendError(e.message || 'Could not submit. Please try again.');
+            return;
+        }
+        setSending('');
+        navigate(ROUTES.SUBMITTED, { replace: true, state: { repairDone: true } });
     };
 
     return (
@@ -287,9 +300,14 @@ const RepairSubmissionPage = () => {
                 maxWidth: 448,
                 // margin: '0 auto',
             }}>
+                {sending || sendError ? (
+                    <p style={{ margin: '0 0 8px', textAlign: 'center', fontSize: 13, color: sendError ? '#B91C1C' : COLORS.textPrimary }}>{sendError || sending}</p>
+                ) : null}
                 <button
                     onClick={handleSubmit}
+                    disabled={!!sending}
                     style={{
+                        opacity: sending ? 0.7 : 1,
                         width: '100%', padding: '16px 0',
                         background: COLORS.btnPrimary, color: '#fff',
                         border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer',
@@ -309,20 +327,6 @@ const RepairSubmissionPage = () => {
                 onCapture={handleCamCapture}
             />
 
-            {submitToast && (
-                <div
-                    style={{
-                        position: 'fixed', bottom: 28, left: '50%', transform: 'translateX(-50%)',
-                        background: '#16A34A', color: '#fff',
-                        padding: '12px 22px', borderRadius: 10,
-                        fontSize: 14, fontWeight: 700, whiteSpace: 'nowrap',
-                        display: 'flex', alignItems: 'center', gap: 8,
-                        boxShadow: '0 6px 20px rgba(0,0,0,0.25)', zIndex: 9999,
-                    }}
-                >
-                    <FaCheckCircle style={{ fontSize: 16 }} /> Submitted successfully!
-                </div>
-            )}
         </div>
     );
 };

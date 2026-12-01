@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
     FaVideo,
     FaCamera,
@@ -96,6 +96,7 @@ const formatClock = (seconds) => {
 const WalkAroundVideoPage = () => {
     usePageLoading();
     const navigate = useNavigate();
+    const routeState = useLocation().state;
     const videoRef = useRef(null);
     const playbackRef = useRef(null);
     const streamRef = useRef(null);
@@ -315,7 +316,9 @@ const WalkAroundVideoPage = () => {
                 localStorage.setItem('walk_around_video_url', recordedUrl);
             } catch { /* quota — ignore */ }
         }
-        navigate(-1);
+        // From the 360° video page: on to the next step (Vehicle Information).
+        if (routeState?.nextTo) navigate(routeState.nextTo, { replace: true });
+        else navigate(-1);
     };
 
     const handleBack = () => {
