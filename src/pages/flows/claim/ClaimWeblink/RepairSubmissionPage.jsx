@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FaCheckCircle } from 'react-icons/fa';
 import AppHeader from '../../../../components/common/AppHeader';
 import DocumentCameraModal from '../../../../components/modals/DocumentCameraModal';
+import { stampImageUrl } from '../../../../utils/photoStamp';
 import { COLORS } from '../../../../constants/theme';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import { ROUTES } from './routes';
@@ -79,8 +80,9 @@ const RepairSubmissionPage = () => {
     const handleCamCapture = (side, file) => {
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = (ev) => {
-            const data = ev.target.result;
+        reader.onload = async (ev) => {
+            // camera photos carry company, date / time and location (not the bill)
+            const data = camTarget === 'bill' ? ev.target.result : await stampImageUrl(ev.target.result);
             if (camTarget === 'reinspection') { setReinspectionPhoto(data); setReinspectionStatus('submitted'); }
             else if (camTarget === 'bill') { setBillPhoto(data); setBillStatus('submitted'); }
             else if (camTarget === 'more') { setExtraPhotos((prev) => [...prev, data]); }

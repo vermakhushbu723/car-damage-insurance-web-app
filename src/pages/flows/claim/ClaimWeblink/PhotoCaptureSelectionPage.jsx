@@ -12,7 +12,7 @@ import {
 } from '../../../../store/workflowSlice';
 import { getCenterImage, isAngleSupported } from '../../../../constants/vehicleAssets';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
-import { FaMobileAlt, FaSyncAlt } from 'react-icons/fa';
+import LandscapeStage, { useViewport } from '../../../../components/common/LandscapeStage';
 import { getSurveyLocation } from '../../../../utils/surveyLocation';
 
 // Material icons (camera_alt / videocam / check), the ones the IBima Assist app (Flutter) shows.
@@ -45,7 +45,6 @@ const RING_POINTS = [
 const EXTRA_SHOTS = [
     { id: 'odometer', label: 'Odometer', caption: 'Clear photo of reading' },
     { id: 'chassis-number', label: 'Chassis Number', caption: 'Clear photo of the plate' },
-    { id: 'video', label: 'Video', caption: 'Walk around the vehicle' },
 ];
 
 const BLUE = '#1D4ED8';
@@ -172,8 +171,9 @@ const PhotoCaptureSelectionPage = () => {
     // post-capture destination (damage-review vs vehicle-information).
     const workflowOption = useSelector(selectWorkflowOption);
     const submitRoute = null; // flow-local routing
-    const [isLandscape, setIsLandscape] = useState(window.innerWidth > window.innerHeight);
-    const [view, setView] = useState({ w: window.innerWidth, h: window.innerHeight });
+    // Landscape board; phone upright -> the screen turns by itself (no rotate prompt).
+    const view = useViewport();
+    const isLandscape = !view.portrait;
     // Location (+ place name) ready before the first camera page opens.
     useEffect(() => { getSurveyLocation(); }, []);
 
@@ -204,23 +204,6 @@ const PhotoCaptureSelectionPage = () => {
 
     const hasVideo = !!videoUrl && !videoLoadError;
 
-    // Check for landscape orientation on mount and orientation change
-    useEffect(() => {
-        const checkOrientation = () => {
-            setIsLandscape(window.innerWidth > window.innerHeight);
-            setView({ w: window.innerWidth, h: window.innerHeight });
-        };
-
-        // Listen for resize and orientation change events
-        window.addEventListener('resize', checkOrientation);
-        window.addEventListener('orientationchange', checkOrientation);
-
-        return () => {
-            window.removeEventListener('resize', checkOrientation);
-            window.removeEventListener('orientationchange', checkOrientation);
-        };
-    }, []);
-
     // Load photos on mount and every time we come back to this page
     useEffect(() => {
         loadCapturedPhotos();
@@ -234,31 +217,9 @@ const PhotoCaptureSelectionPage = () => {
         };
     }, [location]); // re-run when navigating back to this page
 
-    // Capture points around the vehicle (fractions of the inset box), as in the IBima Assist app.
-    const allPhotoPoints = [
-        { id: 'rh-side', label: 'RH Side', top: '10%', left: '42%', labelPosition: 'top' },
-        { id: 'rear-rh-side', label: 'Rear RH Side', top: '20%', left: '72%', labelPosition: 'top' },
-        { id: 'rear-side', label: 'Rear Side', top: '46%', left: '80%', labelPosition: 'right' },
-        { id: 'rear-lh-side', label: 'Rear LH Side', top: '72%', left: '80%', labelPosition: 'right' },
-        { id: 'lh-side', label: 'LH Side', top: '90%', left: '63%', labelPosition: 'bottom' },
-        { id: 'front-lh', label: 'Front LH', top: '92%', left: '46%', labelPosition: 'bottom' },
-        { id: 'chassis-number', label: 'Chassis Number', top: '90%', left: '30%', labelPosition: 'bottom' },
-        { id: 'front-side', label: 'Front Side', top: '74%', left: '18%', labelPosition: 'bottom' },
-        { id: 'odometer', label: 'Odometer', top: '50%', left: '13%', labelPosition: 'left' },
-        { id: 'front-rh-side', label: 'Front RH Side', top: '26%', left: '23%', labelPosition: 'left' },
-        { id: 'video', label: 'Video', top: '90%', left: '3%', labelPosition: 'top' },
-    ];
-    const photoPoints = allPhotoPoints.filter(p => isAngleSupported(vehicleCategory, p.id));
     const centerImage = getCenterImage(vehicleCategory);
 
-    // All capture points (including the walk-around video) must be done
-    // before the Next button enables.
-    const allDone = photoPoints.every((p) =>
-        p.id === 'video' ? hasVideo : !!capturedPhotos[p.id]
-    );
-
     const handleNext = () => {
-        if (!allDone) return;
         // Respect the workflow the user picked on the landing page:
         //   OPTION_GROUP_1 (claim flows)        → /damage-review
         //   OPTION_GROUP_2 (preinspection flows) → /add-others-photos
@@ -296,19 +257,8 @@ const PhotoCaptureSelectionPage = () => {
 
     return (
         <>
-            {!isLandscape ? (
-                // Portrait Mode - Show rotate message
-                <div className="w-screen h-screen flex items-center justify-center" style={{ background: '#3B82F6' }}>
-                    <div className="flex flex-col items-center justify-center text-center px-6">
-                        <FaMobileAlt className="text-white mb-6" style={{ fontSize: 64 }} />
-                        <h2 className="text-2xl font-bold text-white mb-4">Rotate Device</h2>
-                        <p className="text-white text-lg mb-8">
-                            Please rotate your device to landscape mode to capture vehicle photos
-                        </p>
-                        <FaSyncAlt className="text-white animate-spin" style={{ fontSize: 48 }} />
-                    </div>
-                </div>
-            ) : (
+            <LandscapeStage rotate={!isLandscape} w={view.w} h={view.h}>
+            {(
                 // Landscape Mode -- the photo-guide board of the IBima Assist
                 // pre-inspection app: the vehicle with numbered markers wired to
                 // it by leader lines, and the odometer / chassis / video shots
@@ -317,7 +267,7 @@ const PhotoCaptureSelectionPage = () => {
                     const ring = RING_POINTS.filter((p) => isAngleSupported(vehicleCategory, p.id));
                     const shotDone = (id) => (id === 'video' ? hasVideo : !!capturedPhotos[id]);
                     // The walk-around video is optional here: the 360° video step after the damage photos asks for it.
-                    const boardDone = ring.every((p) => shotDone(p.id)) && EXTRA_SHOTS.every((s) => s.id === 'video' || shotDone(s.id));
+                    const boardDone = true; // no photo is required -- Next always goes on
                     const w = diagram.w;
                     const h = diagram.h;
                     const markerSize = Math.min(Math.max(Math.min(w, h) * 0.13, 34), 52);
@@ -329,7 +279,7 @@ const PhotoCaptureSelectionPage = () => {
                     const open = (id) => handlePhotoPointClick({ id });
 
                     return (
-                        <div className="w-screen h-screen overflow-hidden" style={{ background: '#F8FAFC', display: 'flex', flexDirection: 'column', fontFamily: ROBOTO }}>
+                        <div className="w-full h-full overflow-hidden" style={{ background: '#F8FAFC', display: 'flex', flexDirection: 'column', fontFamily: ROBOTO }}>
                             <div style={{ flex: 1, minHeight: 0, padding: '8px 12px 0' }}>
                                 <div ref={diagramRef} style={{ position: 'relative', width: '100%', height: '100%' }}>
                                     {w > 0 ? (
@@ -426,6 +376,7 @@ const PhotoCaptureSelectionPage = () => {
                     );
                 })()
             )}
+            </LandscapeStage>
         </>
     );
 };

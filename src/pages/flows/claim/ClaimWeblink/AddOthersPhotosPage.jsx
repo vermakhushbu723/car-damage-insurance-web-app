@@ -86,8 +86,8 @@ const AddOthersPhotosPage = () => {
 
     const done = SIDES.filter((s) => shotsOf(s.id).length > 0).length;
     const percent = Math.round((done / SIDES.length) * 100);
-    // The four sides are needed; additional photos are optional.
-    const ready = SIDES.filter((s) => s.id !== 'additional').every((s) => shotsOf(s.id).length > 0);
+    // Nothing is required: Next always goes on (no video step -- straight to Vehicle Information).
+    const ready = true;
 
     return (
         <div className="min-h-screen flex flex-col" style={{ background: '#fff' }}>
@@ -168,7 +168,7 @@ const AddOthersPhotosPage = () => {
 
                 <button
                     type="button"
-                    onClick={() => ready && navigate(ROUTES.VIDEO_INSTRUCTION)}
+                    onClick={() => navigate(ROUTES.VEHICLE_INFORMATION)}
                     disabled={!ready}
                     style={{
                         width: '100%', height: 52, border: 'none', borderRadius: 10, fontSize: 18, fontWeight: 700, color: '#fff',
@@ -177,11 +177,6 @@ const AddOthersPhotosPage = () => {
                 >
                     Next
                 </button>
-                {!ready ? (
-                    <p style={{ margin: '8px 0 0', textAlign: 'center', fontSize: 12, color: '#64748B' }}>
-                        Capture at least one photo of each side (front, left, right and rear) to continue.
-                    </p>
-                ) : null}
             </div>
         </div>
     );

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AppHeader from '../../../../components/common/AppHeader';
 import BottomButton from '../../../../components/common/BottomButton';
 import { COLORS } from '../../../../constants/theme';
@@ -41,7 +41,7 @@ const documents = [
     },
     {
         icon: phoneIcon,
-        label: 'If You Need Any Help Please Contact Our Toll Free Number @ +91 1234567890',
+        label: 'If You Need Any Help Please Contact Number @ +91 9201325367',
         iconBg: '#0EA5E9',
         isHelp: true,
     },
@@ -76,6 +76,8 @@ function resetSurveyDrafts() {
 const ClaimStartPage = () => {
     usePageLoading();
     const navigate = useNavigate();
+    // Right after Submit Survey: only "Form Already Submitted" (repair part comes when the link is opened again).
+    const justSubmitted = !!useLocation().state?.justSubmitted;
     const [claim, setClaim] = useState(getCachedSurveyClaim);
     const [error, setError] = useState('');
 
@@ -87,11 +89,6 @@ const ClaimStartPage = () => {
         fetchSurveyClaim(token)
             .then((c) => {
                 setClaim(c);
-                // Survey in, repair photos / bill still to come: the SUBMITTED card (Continue -> repair pages).
-                if (c?.submittedAt && !c?.repairCompletedAt && c?.status !== 'Closed') {
-                    navigate(ROUTES.SUBMITTED, { replace: true });
-                    return;
-                }
                 setError(c?.submittedAt ? 'This survey is already submitted. Thank you!' : c?.status === 'Closed' ? 'This claim is closed.' : '');
             })
             .catch((e) => setError(e.message || 'This survey link is not valid.'));
@@ -175,7 +172,24 @@ const ClaimStartPage = () => {
                             Thank you! Our team will contact you if anything more is needed.
                         </p>
                     </div>
-                ) : error ? (
+                ) : null}
+
+                {/* Link opened again after the survey: the repair / reinspection photos and the repair bill. */}
+                {submitted && !justSubmitted && !claim?.repairCompletedAt && claim?.status !== 'Closed' ? (
+                    <div className="mx-3 mb-2 rounded-lg border border-[#C5C5C5] bg-white px-4 py-4">
+                        <p className="text-sm font-semibold" style={{ color: COLORS.primary }}>Repair / Reinspection</p>
+                        <p className="mt-1 text-sm" style={{ color: COLORS.textPrimary }}>
+                            When the vehicle is repaired, send the repair / reinspection photos and the repair bill (invoice) here.
+                        </p>
+                        <div className="mt-3">
+                            <BottomButton
+                                label={claim?.repairSubmittedAt ? 'Upload Repair Bill' : 'Upload Repair Photos & Bill'}
+                                onClick={() => navigate(claim?.repairSubmittedAt ? ROUTES.REPAIR_SUBMISSION : ROUTES.REINSPECTION_PHOTOS)}
+                            />
+                        </div>
+                    </div>
+                ) : null}
+                {submitted ? null : error ? (
                     <p className="mx-3 mb-2 rounded-md px-3 py-2 text-sm text-center" style={{ background: '#FEE2E2', color: '#B91C1C' }}>{error}</p>
                 ) : null}
 

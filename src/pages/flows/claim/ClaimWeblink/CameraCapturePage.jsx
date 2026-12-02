@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { FaMobileAlt, FaSyncAlt, FaCamera, FaMapMarkerAlt, FaClock } from 'react-icons/fa';
+import { FaCamera, FaMapMarkerAlt, FaClock } from 'react-icons/fa';
 import { COLORS } from '../../../../constants/theme';
 import { useCameraContext } from '../../../../contexts/CameraContext';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
@@ -9,6 +9,9 @@ import { selectVehicleCategory } from '../../../../store/vehicleSlice';
 import { getAngleImage, isAngleSupported } from '../../../../constants/vehicleAssets';
 import { unlockOrientation } from '../../../../utils/orientation';
 import { cachedLocation, getSurveyLocation, placeLabel } from '../../../../utils/surveyLocation';
+import LandscapeStage, { useViewport } from '../../../../components/common/LandscapeStage';
+import { stampCanvas } from '../../../../utils/photoStamp';
+import { getCachedSurveyClaim } from '../../../../services/surveyLinkApi';
 
 // Helper function to create a precise mask that fits the outline of the vehicle frame.
 // Uses a flood-fill algorithm from the edges to find the "outside" of the frame,
@@ -132,13 +135,15 @@ const CameraCapturePage = () => {
     // Place name of the survey location (lat / long kept in the background).
     const [location, setLocation] = useState(() => placeLabel(cachedLocation()) || 'Fetching...');
     const [dateTime, setDateTime] = useState('');
-    // Match PhotoCaptureSelectionPage: photo capture must happen in
-    // landscape. Used to gate the camera-start effect *and* the render —
-    // in portrait we show a rotate prompt and keep the camera fully off
-    // so the device light doesn't stay on behind a hidden UI.
-    const [isLandscape, setIsLandscape] = useState(
-        typeof window !== 'undefined' && window.innerWidth > window.innerHeight
-    );
+    // Photos are taken in landscape. Phone upright (or auto-rotate off): the
+    // screen turns by itself (LandscapeStage) -- no "rotate your device" stop.
+    const view = useViewport();
+    const rotated = view.portrait;
+    // Camera frames follow the browser's orientation: in the turned screen a
+    // portrait frame is shown (and saved) turned back by 90°.
+    const [framePortrait, setFramePortrait] = useState(false);
+    const turnFrame = rotated && framePortrait;
+    const company = getCachedSurveyClaim()?.insurer?.name || '';
 
     const [silhouetteMask, setSilhouetteMask] = useState(null);
     const [imgSize, setImgSize] = useState({ width: 0, height: 0 });
@@ -163,30 +168,8 @@ const CameraCapturePage = () => {
         ? getAngleImage(vehicleCategory, baseAngle)
         : null;
 
-    // ── Orientation watcher ────────────────────────────────────────────────
-    // Mirrors PhotoCaptureSelectionPage so the camera flow is consistent —
-    // we only render the live preview / capture UI in landscape; portrait
-    // shows a rotate prompt.
-    useEffect(() => {
-        // Release any portrait-lock left over from a previous Save & Continue
-        // — otherwise the user would be trapped on the "rotate device" prompt
-        // because the browser keeps reporting portrait dimensions.
-        unlockOrientation();
-        // Settle first: while the phone turns, the size changes several times,
-        // and each flip used to stop and restart the camera.
-        let t = null;
-        const checkOrientation = () => {
-            clearTimeout(t);
-            t = setTimeout(() => setIsLandscape(window.innerWidth > window.innerHeight), 250);
-        };
-        window.addEventListener('resize', checkOrientation);
-        window.addEventListener('orientationchange', checkOrientation);
-        return () => {
-            clearTimeout(t);
-            window.removeEventListener('resize', checkOrientation);
-            window.removeEventListener('orientationchange', checkOrientation);
-        };
-    }, []);
+    // Release any portrait-lock left over from a previous Save & Continue.
+    useEffect(() => { unlockOrientation(); }, []);
 
     // ── Generate silhouette mask for the specific guide image ──────────────
     useEffect(() => {
@@ -269,6 +252,9 @@ const CameraCapturePage = () => {
         const video = videoRef.current;
         if (!video || !mediaStream) return;
         video.srcObject = mediaStream;
+        const onSize = () => setFramePortrait(video.videoHeight > video.videoWidth);
+        video.addEventListener('loadedmetadata', onSize);
+        video.addEventListener('resize', onSize);
         video.setAttribute('playsinline', '');
         video.setAttribute('muted', '');
         const tryPlay = () => {
@@ -285,10 +271,7 @@ const CameraCapturePage = () => {
 
     // ── Start camera ───────────────────────────────────────────────────────
     useEffect(() => {
-        // Camera only runs in landscape — rotating to portrait tears down
-        // this effect (cleanup stops the stream), rotating back to landscape
-        // re-runs it and reopens the camera.
-        if (!isLandscape) return;
+        // Reopened when the browser itself turns (frames follow its orientation).
 
         // Guard against StrictMode's mount → cleanup → remount cycle: if the
         // effect is torn down while getUserMedia() is still pending, the
@@ -325,7 +308,7 @@ const CameraCapturePage = () => {
             // ── Disable camera access in context ──
             disableCamera();
         };
-    }, [startVideoPreview, disableCamera, isLandscape]);
+    }, [startVideoPreview, disableCamera, rotated]);
 
     // ── Capture photo ──────────────────────────────────────────────────────
     // Captures the live frame, then downscales to ≤1280px and JPEG q=0.75 so
@@ -343,9 +326,23 @@ const CameraCapturePage = () => {
             let w = srcW, h = srcH;
             if (w > h && w > MAX) { h = Math.round((h * MAX) / w); w = MAX; }
             else if (h >= w && h > MAX) { w = Math.round((w * MAX) / h); h = MAX; }
-            canvas.width = w;
-            canvas.height = h;
-            canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+            const ctx = canvas.getContext('2d');
+            if (turnFrame) {
+                // portrait frame in the turned screen -> saved as an upright landscape photo
+                canvas.width = h;
+                canvas.height = w;
+                ctx.save();
+                ctx.translate(0, w);
+                ctx.rotate(-Math.PI / 2);
+                ctx.drawImage(video, 0, 0, w, h);
+                ctx.restore();
+            } else {
+                canvas.width = w;
+                canvas.height = h;
+                ctx.drawImage(video, 0, 0, w, h);
+            }
+            // Company, date / time and location go into the photo itself.
+            stampCanvas(canvas);
             setCapturedImage(canvas.toDataURL('image/jpeg', 0.75));
             if (streamRef.current) {
                 streamRef.current.getTracks().forEach(t => t.stop());
@@ -417,33 +414,22 @@ const CameraCapturePage = () => {
         navigate(-1);
     };
 
-    // ─────────────────────────────────────────────────────────────────────
-    // Portrait branch — match PhotoCaptureSelectionPage's rotate prompt
-    // so every /camera-capture/* angle behaves identically. The camera
-    // is not started in this branch (see the gated useEffect above).
-    if (!isLandscape) {
-        return (
-            <div className="w-screen h-screen flex items-center justify-center" style={{ background: '#3B82F6' }}>
-                <div className="flex flex-col items-center justify-center text-center px-6">
-                    <FaMobileAlt className="text-white mb-6" style={{ fontSize: 64 }} />
-                    <h2 className="text-2xl font-bold text-white mb-4">Rotate Device</h2>
-                    <p className="text-white text-lg mb-8">
-                        Please rotate your device to landscape mode to capture vehicle photos
-                    </p>
-                    <FaSyncAlt className="text-white animate-spin" style={{ fontSize: 48 }} />
-                </div>
-            </div>
-        );
-    }
-
     return (
-        <div style={{ position: 'fixed', inset: 0, background: '#000', overflow: 'hidden' }}>
+        <LandscapeStage rotate={rotated} w={view.w} h={view.h} style={{ background: '#000' }}>
 
             {/* ── Live video — always in DOM ── */}
             <video
                 ref={videoRef}
                 playsInline muted autoPlay
-                style={{
+                style={turnFrame ? {
+                    // turned screen: the portrait frame is turned back so the vehicle stays upright
+                    position: 'absolute',
+                    width: view.w, height: view.h,
+                    left: (view.h - view.w) / 2, top: (view.w - view.h) / 2,
+                    transform: 'rotate(-90deg)',
+                    objectFit: 'cover',
+                    display: isCameraReady && !capturedImage ? 'block' : 'none',
+                } : {
                     position: 'absolute', inset: 0,
                     width: '100%', height: '100%',
                     objectFit: 'cover',
@@ -562,6 +548,9 @@ const CameraCapturePage = () => {
                         position: 'absolute', bottom: 'calc(30px + env(safe-area-inset-bottom))', left: 'calc(26px + env(safe-area-inset-left))',
                         zIndex: 10, display: 'flex', flexDirection: 'column', gap: 4,
                     }}>
+                        {company ? (
+                            <div style={{ color: COLORS.btnPrimary, fontWeight: 700, fontSize: 16 }}>{company}</div>
+                        ) : null}
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: COLORS.btnPrimary, fontWeight: 700, fontSize: 16 }}>
                             <FaMapMarkerAlt style={{ fontSize: 14 }} />
                             <span >Location: {location}</span>
@@ -630,7 +619,7 @@ const CameraCapturePage = () => {
 
             {/* Hidden canvas */}
             <canvas ref={canvasRef} style={{ display: 'none' }} />
-        </div>
+        </LandscapeStage>
     );
 };
 

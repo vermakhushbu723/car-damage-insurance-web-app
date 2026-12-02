@@ -77,9 +77,12 @@ const OrientationGuard = ({ children }) => {
 
     const isAdmin = pathname.startsWith('/admin');
     const needsLandscape = LANDSCAPE_HINTS.some((h) => pathname.includes(h));
+    // Claim web link photo board + camera turn the screen by themselves
+    // (LandscapeStage): no rotate prompt there, the phone can stay upright.
+    const turnsItself = pathname.startsWith('/claim-weblink/') && ['camera-capture', 'photo-capture-selection'].some((h) => pathname.includes(h));
 
     if (touchDevice && !isAdmin) {
-        if (needsLandscape && isPortrait) return <RotatePrompt toLandscape />;
+        if (needsLandscape && isPortrait && !turnsItself) return <RotatePrompt toLandscape />;
         if (!needsLandscape && !isPortrait) return <RotatePrompt toLandscape={false} />;
     }
 

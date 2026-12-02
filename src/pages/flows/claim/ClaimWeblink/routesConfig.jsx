@@ -17,7 +17,6 @@ import InspectionDetailsPage from './InspectionDetailsPage';
 import PhotoCaptureSelectionPage from './PhotoCaptureSelectionPage';
 import CameraCapturePage from './CameraCapturePage';
 import WalkAroundVideoPage from './WalkAroundVideoPage';
-import VideoInstructionPage from './VideoInstructionPage';
 import AddDamagePhotosPage from './AddDamagePhotosPage';
 import AddOthersPhotosPage from './AddOthersPhotosPage';
 import DamageReviewPage from './DamageReviewPage';
@@ -38,7 +37,8 @@ const routes = [
     { path: ROUTES.PHOTO_CAPTURE_SELECTION, element: <PhotoCaptureSelectionPage /> },
     { path: ROUTES.CAMERA_CAPTURE, element: <ProtectedCameraRoute element={<CameraCapturePage />} /> },
     { path: ROUTES.WALK_AROUND_VIDEO, element: <WalkAroundVideoPage /> },
-    { path: ROUTES.VIDEO_INSTRUCTION, element: <VideoInstructionPage /> },
+    // No video step any more: an old video-instruction link goes on to Vehicle Information.
+    { path: ROUTES.VIDEO_INSTRUCTION, element: <Navigate to={ROUTES.VEHICLE_INFORMATION} replace /> },
     { path: ROUTES.ADD_DAMAGE_PHOTOS, element: <AddDamagePhotosPage /> },
     { path: ROUTES.ADD_OTHERS_PHOTOS, element: <AddOthersPhotosPage /> },
     { path: ROUTES.DAMAGE_REVIEW, element: <DamageReviewPage /> },

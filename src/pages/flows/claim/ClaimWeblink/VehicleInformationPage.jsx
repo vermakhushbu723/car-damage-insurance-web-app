@@ -125,10 +125,6 @@ const VehicleInformationPage = () => {
 
     const handleSubmit = async () => {
         if (submitting) return;
-        if (!photos.length) {
-            setSubmitError('Capture the vehicle photos first.');
-            return;
-        }
         if (getSurveyToken()) {
             setSubmitError('');
             try {
@@ -144,7 +140,8 @@ const VehicleInformationPage = () => {
                 ['ownerVehicleDetails', 'decl_customer', 'decl_inspector', 'sign_customer', 'sign_inspector'].forEach((k) => sessionStorage.removeItem(k));
             } catch { /* ignore */ }
         }
-        navigate(ROUTES.SUBMITTED, { replace: true });
+        // "Form Already Submitted"; the repair photos / bill come when the link is opened again.
+        navigate(ROUTES.CLAIM_START, { replace: true, state: { justSubmitted: true } });
     };
 
     return (

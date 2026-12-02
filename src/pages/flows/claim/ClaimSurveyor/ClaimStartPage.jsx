@@ -40,7 +40,7 @@ const documents = [
     },
     {
         icon: phoneIcon,
-        label: 'If You Need Any Help Please Contact Our Toll Free Number @ +91 1234567890',
+        label: 'If You Need Any Help Please Contact Number @ +91 9201325367',
         iconBg: '#0EA5E9',
         isHelp: true,
     },
