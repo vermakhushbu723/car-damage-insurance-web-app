@@ -415,7 +415,7 @@ const CameraCapturePage = () => {
     };
 
     return (
-        <LandscapeStage rotate={rotated} w={view.w} h={view.h} style={{ background: '#000' }}>
+        <LandscapeStage rotate={rotated} w={view.w} h={view.h} top={view.top} left={view.left} style={{ background: '#000' }}>
 
             {/* ── Live video — always in DOM ── */}
             <video

@@ -45,6 +45,7 @@ const RING_POINTS = [
 const EXTRA_SHOTS = [
     { id: 'odometer', label: 'Odometer', caption: 'Clear photo of reading' },
     { id: 'chassis-number', label: 'Chassis Number', caption: 'Clear photo of the plate' },
+    { id: 'video', label: 'Video', caption: 'Walk around the vehicle' },
 ];
 
 const BLUE = '#1D4ED8';
@@ -257,7 +258,7 @@ const PhotoCaptureSelectionPage = () => {
 
     return (
         <>
-            <LandscapeStage rotate={!isLandscape} w={view.w} h={view.h}>
+            <LandscapeStage rotate={!isLandscape} w={view.w} h={view.h} top={view.top} left={view.left}>
             {(
                 // Landscape Mode -- the photo-guide board of the IBima Assist
                 // pre-inspection app: the vehicle with numbered markers wired to
@@ -266,7 +267,7 @@ const PhotoCaptureSelectionPage = () => {
                 (() => {
                     const ring = RING_POINTS.filter((p) => isAngleSupported(vehicleCategory, p.id));
                     const shotDone = (id) => (id === 'video' ? hasVideo : !!capturedPhotos[id]);
-                    // The walk-around video is optional here: the 360° video step after the damage photos asks for it.
+                    // The walk-around video is optional (Video card here); nothing blocks Next.
                     const boardDone = true; // no photo is required -- Next always goes on
                     const w = diagram.w;
                     const h = diagram.h;
