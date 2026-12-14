@@ -2,9 +2,18 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaCheckCircle } from 'react-icons/fa';
 import AppHeader from '../../../../components/common/AppHeader';
+import { FX } from '../../../../constants/flutterTheme';
 import DocumentCameraModal from '../../../../components/modals/DocumentCameraModal';
 import { stampImageUrl } from '../../../../utils/photoStamp';
-import { COLORS } from '../../../../constants/theme';
+import { COLORS as THEME } from '../../../../constants/theme';
+const COLORS = {
+    ...THEME,
+    bgPageTitle: 'linear-gradient(180deg, #123E86 0%, #0C2C60 100%)',
+    textSecondary: 'rgba(255,255,255,0.6)',
+    textPrimary: '#FFFFFF',
+    primary: FX.glow,
+    bgCard: 'rgba(255,255,255,0.05)',
+};
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import { ROUTES } from './routes';
 import { getSurveyToken, uploadRepair } from '../../../../services/surveyLinkApi';
@@ -127,9 +136,9 @@ const RepairSubmissionPage = () => {
     };
 
     return (
-        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#fff' }}>
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: FX.pageGradient }}>
             {/* ── Header ── */}
-            <AppHeader />
+            <AppHeader dark />
 
             {/* ── Title bar ── */}
             <div style={{ background: COLORS.bgPageTitle, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -143,7 +152,7 @@ const RepairSubmissionPage = () => {
             </div>
 
             {/* ── Scrollable body ── */}
-            <div style={{ flex: 1, overflowY: 'auto', padding: '18px 16px 100px', background: '#fff' }}>
+            <div style={{ flex: 1, overflowY: 'auto', padding: '18px 16px 100px', maxWidth: 480, width: '100%', margin: '0 auto', background: 'transparent' }}>
 
                 {/* Progress bar */}
                 <div style={{ marginBottom: 20 }}>
@@ -151,7 +160,7 @@ const RepairSubmissionPage = () => {
                         <span style={{ fontSize: 13, color: COLORS.textSecondary }}>No of photos uploaded</span>
                         <span style={{ fontSize: 13, fontWeight: 700, color: COLORS.textPrimary }}>{uploadedCount}</span>
                     </div>
-                    <div style={{ height: 7, background: '#E2E8F0', borderRadius: 99, overflow: 'hidden' }}>
+                    <div style={{ height: 7, background: 'rgba(255,255,255,0.12)', borderRadius: 99, overflow: 'hidden' }}>
                         <div style={{
                             height: '100%',
                             width: `${progress}%`,
@@ -207,7 +216,7 @@ const RepairSubmissionPage = () => {
                             onClick={handleReinspectionGallery}
                             style={{
                                 flex: 1, padding: '14px 0',
-                                background: '#fff', color: COLORS.primary,
+                                background: 'rgba(255,255,255,0.06)', color: COLORS.primary,
                                 border: `2px solid ${COLORS.primary}`, borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
                             }}
                         >
@@ -284,7 +293,7 @@ const RepairSubmissionPage = () => {
                             onClick={handleBillGallery}
                             style={{
                                 flex: 1, padding: '14px 0',
-                                background: '#fff', color: COLORS.primary,
+                                background: 'rgba(255,255,255,0.06)', color: COLORS.primary,
                                 border: `2px solid ${COLORS.primary}`, borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
                             }}
                         >
@@ -297,7 +306,7 @@ const RepairSubmissionPage = () => {
             {/* ── Fixed Submit button ── */}
             <div style={{
                 // position: 'fixed', bottom: 0, left: 0, right: 0,
-                background: '#fff',
+                background: 'rgba(255,255,255,0.06)',
                 padding: '12px 16px',
                 // boxShadow: '0 -2px 12px rgba(0,0,0,0.08)',
                 maxWidth: 448,

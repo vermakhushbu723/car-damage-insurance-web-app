@@ -8,7 +8,7 @@ import { INSURER_BRAND, getCachedSurveyClaim } from '../../services/surveyLinkAp
 /** Insurers with their own artwork in the header (else their name is shown in the same box). */
 const HAS_LOGO = [/united\s*india/i];
 
-const AppHeader = () => {
+const AppHeader = ({ dark = false }) => {
     const location = useLocation();
 
     // Hide header on declaration pages
@@ -26,7 +26,7 @@ const AppHeader = () => {
     return (
         <div
             className="w-full flex items-center justify-center px-4 py-6"
-            style={{ background: COLORS.bgApp }}
+            style={{ background: dark ? 'linear-gradient(180deg, #123E86 0%, #0C2C60 100%)' : COLORS.bgApp }}
         >
             {withLogo ? (
                 // United India Insurance + IBima Assist

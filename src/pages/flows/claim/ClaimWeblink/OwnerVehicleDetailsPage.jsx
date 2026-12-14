@@ -2,11 +2,20 @@ import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { DownOutlined, CalendarOutlined } from '@ant-design/icons';
-import AppHeader from '../../../../components/common/AppHeader';
-import PageTitleBar from '../../../../components/common/PageTitleBar';
-import BottomButton from '../../../../components/common/BottomButton';
-import { COLORS } from '../../../../constants/theme';
+import FlutterHeader from '../../../../components/common/FlutterHeader';
+import hdrOwner from '../../../../assets/hero/hdr_owner.png';
+import { FX } from '../../../../constants/flutterTheme';
 import { ROUTES } from './routes';
+
+// Dark-glow equivalents of the old light COLORS tokens used across this form.
+const COLORS = {
+    textPrimary: '#FFFFFF',
+    textSecondary: 'rgba(255,255,255,0.6)',
+    bgInput: 'rgba(255,255,255,0.06)',
+    bgHeader: '#103A72',
+    borderInput: 'rgba(46,139,240,0.35)',
+    statusPending: '#FCA5A5',
+};
 import { setProduct } from '../../../../store/vehicleSlice';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import { getCachedSurveyClaim } from '../../../../services/surveyLinkApi';
@@ -136,7 +145,7 @@ const SelectField = ({ label, placeholder, value, onChange, options = [], error 
                                     borderBottom: `1px solid ${COLORS.borderInput}`
                                 }}
                                 onMouseEnter={(e) => {
-                                    e.target.style.backgroundColor = '#e8f0f8';
+                                    e.target.style.backgroundColor = 'rgba(44,183,255,0.18)';
                                 }}
                                 onMouseLeave={(e) => {
                                     e.target.style.backgroundColor = opt === value ? COLORS.bgInput : 'transparent';
@@ -291,15 +300,13 @@ const OwnerVehicleDetailsPage = () => {
     };
 
     return (
-        <div className="min-h-screen flex flex-col" >
-            {/* Header */}
-            <AppHeader />
-
-            {/* Page Title */}
-            <PageTitleBar title="Owner & Vehicle Details" />
+        <div className="min-h-screen flex flex-col" style={{ background: FX.pageGradient }}>
+          <div style={{ width: '100%', maxWidth: 480, margin: '0 auto', display: 'flex', flexDirection: 'column', flex: 1 }}>
+            {/* Baked Flutter header */}
+            <FlutterHeader src={hdrOwner} onBack={() => navigate(-1)} />
 
             {/* Form */}
-            <div className="flex-1 px-4 pt-5 pb-6 overflow-y-auto main-bg">
+            <div className="flex-1 px-4 pt-5 pb-6 overflow-y-auto">
                 <InputField
                     label="Owner Name"
                     placeholder="Enter owner name"
@@ -373,7 +380,7 @@ const OwnerVehicleDetailsPage = () => {
                             className="flex-1 outline-none text-sm bg-transparent cursor-pointer"
                             style={{
                                 color: form.registrationDate ? COLORS.textPrimary : COLORS.textSecondary,
-                                colorScheme: 'light'
+                                colorScheme: 'dark'
                             }}
                         />
                         <CalendarOutlined style={{ color: COLORS.textSecondary, fontSize: 16 }} />
@@ -440,7 +447,7 @@ const OwnerVehicleDetailsPage = () => {
                             className="flex-1 outline-none text-sm bg-transparent cursor-pointer"
                             style={{
                                 color: form.manufacturingYear ? COLORS.textPrimary : COLORS.textSecondary,
-                                colorScheme: 'light'
+                                colorScheme: 'dark'
                             }}
                         />
                         <CalendarOutlined style={{ color: COLORS.textSecondary, fontSize: 16 }} />
@@ -455,8 +462,14 @@ const OwnerVehicleDetailsPage = () => {
                     )}
                 </div>
 
-                <BottomButton label="Submit" onClick={handleNext} />
+                <button
+                    onClick={handleNext}
+                    style={{ width: '100%', padding: '14px 0', border: 'none', borderRadius: 12, background: FX.btnGradient, color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxShadow: `0 8px 20px -6px ${FX.btnGlow}` }}
+                >
+                    Submit
+                </button>
             </div>
+          </div>
         </div>
     );
 };

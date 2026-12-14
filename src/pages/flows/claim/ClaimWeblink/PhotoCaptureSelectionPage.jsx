@@ -14,6 +14,22 @@ import { getCenterImage, isAngleSupported } from '../../../../constants/vehicleA
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import LandscapeStage, { useViewport } from '../../../../components/common/LandscapeStage';
 import { getSurveyLocation } from '../../../../utils/surveyLocation';
+import captureFull from '../../../../assets/hero/capture_full.png';
+
+// Node centres as fractions of the baked design image (capture_full.png,
+// 1536 x 1024) — identical to the Flutter app's photo_capture_selection_page.
+const BAKED_NODES = [
+    ['front-side', 0.120, 0.405],
+    ['front-rh-side', 0.228, 0.249],
+    ['rh-side', 0.501, 0.200],
+    ['rear-rh-side', 0.775, 0.249],
+    ['rear-side', 0.875, 0.405],
+    ['rear-lh-side', 0.820, 0.547],
+    ['lh-side', 0.501, 0.633],
+    ['front-lh', 0.182, 0.549],
+    ['odometer', 0.221, 0.786],
+    ['chassis-number', 0.495, 0.786],
+];
 
 // Material icons (camera_alt / videocam / check), the ones the IBima Assist app (Flutter) shows.
 const MaterialIcon = ({ d, size, color }) => (
@@ -48,8 +64,8 @@ const EXTRA_SHOTS = [
     { id: 'video', label: 'Video', caption: 'Walk around the vehicle' },
 ];
 
-const BLUE = '#1D4ED8';
-const GREEN = '#16A34A';
+const BLUE = '#3BA0FF';
+const GREEN = '#22C55E';
 const CAPTION_W = 74;
 const CAPTION_H = 16;
 const ellipsis = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
@@ -136,7 +152,7 @@ function ExtraCard({ shot, captured, done, onClick }) {
             onClick={onClick}
             style={{
                 display: 'flex', alignItems: 'center', gap: 8, width: '100%', height: '100%', padding: 6, textAlign: 'left',
-                background: '#fff', borderRadius: 10, border: `1px solid ${done ? '#86EFAC' : '#DBEAFE'}`, cursor: 'pointer',
+                background: 'linear-gradient(160deg, #103A72 0%, #0A2550 100%)', borderRadius: 10, border: `1px solid ${done ? 'rgba(34,197,94,0.6)' : 'rgba(46,139,240,0.4)'}`, cursor: 'pointer',
             }}
         >
             <span style={{ width: 74, height: 44, borderRadius: 6, overflow: 'hidden', flexShrink: 0, display: 'block' }}>
@@ -153,7 +169,7 @@ function ExtraCard({ shot, captured, done, onClick }) {
                     </span>
                     <span style={{ ...ellipsis, fontWeight: 700, fontSize: 12.5, color }}>{shot.label}</span>
                 </span>
-                <span style={{ ...ellipsis, marginTop: 2, fontSize: 10.5, color: done ? GREEN : '#64748B' }}>{done ? 'Captured' : `(${shot.caption})`}</span>
+                <span style={{ ...ellipsis, marginTop: 2, fontSize: 10.5, color: done ? GREEN : 'rgba(255,255,255,0.6)' }}>{done ? 'Captured' : `(${shot.caption})`}</span>
             </span>
         </button>
     );
@@ -256,127 +272,72 @@ const PhotoCaptureSelectionPage = () => {
         });
     };
 
+    // Baked design image rendered full-bleed (exactly like the Flutter app),
+    // with transparent tap targets + a green "done" tick overlaid on each node.
+    // All navigation / capture / submit-after flow and the DMS API stay intact.
+    const shotDone = (id) => (id === 'video' ? hasVideo : !!capturedPhotos[id]);
+    const open = (id) => handlePhotoPointClick({ id });
+
+    const Target = ({ id, cx, cy, fw, fh, onClick, showCheck = true }) => {
+        const done = showCheck && shotDone(id);
+        return (
+            <button
+                type="button"
+                onClick={onClick}
+                aria-label={id}
+                style={{
+                    position: 'absolute',
+                    left: `${(cx - fw / 2) * 100}%`,
+                    top: `${(cy - fh / 2) * 100}%`,
+                    width: `${fw * 100}%`,
+                    height: `${fh * 100}%`,
+                    background: 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: 0,
+                }}
+            >
+                {done ? (
+                    <span
+                        style={{
+                            position: 'absolute', top: '8%', right: '14%', width: 22, height: 22, borderRadius: '50%',
+                            background: '#22C55E', boxShadow: '0 0 10px rgba(34,197,94,0.8)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        }}
+                    >
+                        <MaterialIcon d={ICON_CHECK} size={14} color="#fff" />
+                    </span>
+                ) : null}
+            </button>
+        );
+    };
+
     return (
         <>
             <LandscapeStage rotate={!isLandscape} w={view.w} h={view.h} top={view.top} left={view.left}>
-            {(
-                // Landscape Mode -- the photo-guide board of the IBima Assist
-                // pre-inspection app: the vehicle with numbered markers wired to
-                // it by leader lines, and the odometer / chassis / video shots
-                // in a strip below.
-                (() => {
-                    const ring = RING_POINTS.filter((p) => isAngleSupported(vehicleCategory, p.id));
-                    const shotDone = (id) => (id === 'video' ? hasVideo : !!capturedPhotos[id]);
-                    // The walk-around video is optional (Video card here); nothing blocks Next.
-                    const boardDone = true; // no photo is required -- Next always goes on
-                    const w = diagram.w;
-                    const h = diagram.h;
-                    const markerSize = Math.min(Math.max(Math.min(w, h) * 0.13, 34), 52);
-                    const marginX = CAPTION_W / 2 + 4;
-                    // captions always sit under their marker (app layout)
-                    const marginY = markerSize / 2 + 8;
-                    const iw = Math.max(0, w - 2 * marginX);
-                    const ih = Math.max(0, h - 2 * marginY - CAPTION_H);
-                    const open = (id) => handlePhotoPointClick({ id });
+                <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: '#07122B' }}>
+                    {/* Baked top-view capture design (same image as the Flutter app) */}
+                    <img src={captureFull} alt="Capture guide" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill', display: 'block' }} />
 
-                    return (
-                        <div className="w-full h-full overflow-hidden" style={{ background: '#F8FAFC', display: 'flex', flexDirection: 'column', fontFamily: ROBOTO }}>
-                            <div style={{ flex: 1, minHeight: 0, padding: '8px 12px 0' }}>
-                                <div ref={diagramRef} style={{ position: 'relative', width: '100%', height: '100%' }}>
-                                    {w > 0 ? (
-                                        <div style={{ position: 'absolute', left: marginX, top: marginY, width: iw, height: ih }}>
-                                            {/* Leader lines: under the vehicle and the markers */}
-                                            <svg width={iw} height={ih} style={{ position: 'absolute', inset: 0, overflow: 'visible' }} aria-hidden="true">
-                                                {ring.map((p) => {
-                                                    const mx = p.left * iw;
-                                                    const my = p.top * ih;
-                                                    const dx = iw / 2 - mx;
-                                                    const dy = ih / 2 - my;
-                                                    const dist = Math.hypot(dx, dy);
-                                                    if (!dist) return null;
-                                                    const ux = dx / dist;
-                                                    const uy = dy / dist;
-                                                    const s = markerSize / 2 + 2;
-                                                    const e = dist * 0.6;
-                                                    const col = shotDone(p.id) ? 'rgba(34, 197, 94, 0.75)' : '#93C5FD';
-                                                    return (
-                                                        <g key={p.id}>
-                                                            <line x1={mx + ux * s} y1={my + uy * s} x2={mx + ux * e} y2={my + uy * e} stroke={col} strokeWidth="1.4" strokeLinecap="round" />
-                                                            <circle cx={mx + ux * e} cy={my + uy * e} r="2.5" fill={col} />
-                                                        </g>
-                                                    );
-                                                })}
-                                            </svg>
-                                            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-                                                <img src={centerImage} alt="Vehicle" style={{ height: ih * 0.82, width: iw * 0.6, objectFit: 'contain' }} />
-                                            </div>
-                                            {ring.map((p) => {
-                                                const done = shotDone(p.id);
-                                                const color = done ? GREEN : BLUE;
-                                                return (
-                                                    <div key={p.id} style={{ position: 'absolute', left: p.left * iw - markerSize / 2, top: p.top * ih - markerSize / 2, width: markerSize, height: markerSize }}>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => open(p.id)}
-                                                            aria-label={p.label}
-                                                            style={{
-                                                                width: markerSize, height: markerSize, borderRadius: '50%', border: 'none', background: color, cursor: 'pointer',
-                                                                boxShadow: '0 2px 5px rgba(0,0,0,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0,
-                                                            }}
-                                                        >
-                                                            <MaterialIcon d={done ? ICON_CHECK : ICON_CAMERA} size={markerSize * 0.44} color="#fff" />
-                                                        </button>
-                                                        {/* order badge */}
-                                                        <span
-                                                            style={{
-                                                                position: 'absolute', top: -5, left: -5, width: 19, height: 19, borderRadius: '50%', background: '#fff',
-                                                                border: `1.5px solid ${color}`, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                                                fontSize: 10.5, fontWeight: 800, color, pointerEvents: 'none',
-                                                            }}
-                                                        >
-                                                            {p.number}
-                                                        </span>
-                                                        <span
-                                                            style={{
-                                                                ...ellipsis, position: 'absolute', left: '50%', transform: 'translateX(-50%)', width: CAPTION_W, height: CAPTION_H,
-                                                                lineHeight: `${CAPTION_H}px`, textAlign: 'center', color, fontWeight: 700, fontSize: 11.5, pointerEvents: 'none',
-                                                                top: markerSize + 2,
-                                                            }}
-                                                        >
-                                                            {p.label}
-                                                        </span>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    ) : null}
-                                </div>
-                            </div>
+                    {/* Back arrow (top-left of design) */}
+                    <button
+                        type="button"
+                        onClick={() => navigate(-1)}
+                        aria-label="Back"
+                        style={{ position: 'absolute', left: 0, top: 0, width: '12%', height: '16%', background: 'transparent', border: 'none', cursor: 'pointer' }}
+                    />
 
-                            {/* Odometer / chassis number / video cards + Next */}
-                            <div style={{ margin: '6px 12px 10px', padding: 8, background: '#EFF6FF', borderRadius: 12, display: 'flex', alignItems: 'stretch' }}>
-                                {EXTRA_SHOTS.map((s) => (
-                                    <div key={s.id} style={{ flex: 1, minWidth: 0, paddingRight: 8 }}>
-                                        <ExtraCard shot={s} captured={capturedPhotos[s.id]} done={shotDone(s.id)} onClick={() => open(s.id)} />
-                                    </div>
-                                ))}
-                                <button
-                                    type="button"
-                                    onClick={handleNext}
-                                    disabled={!boardDone}
-                                    style={{
-                                        padding: '0 22px', borderRadius: 10, border: 'none', fontFamily: ROBOTO, fontWeight: 700, fontSize: 15, color: '#fff',
-                                        background: boardDone ? '#01A0FE' : '#CBD5E1', boxShadow: boardDone ? '0 1px 3px rgba(0,0,0,0.3)' : 'none',
-                                        cursor: boardDone ? 'pointer' : 'not-allowed', whiteSpace: 'pre',
-                                    }}
-                                >
-                                    {'Next  →'}
-                                </button>
-                            </div>
-                        </div>
-                    );
-                })()
-            )}
+                    {/* Walk-around angle nodes */}
+                    {BAKED_NODES.map(([id, cx, cy]) => (
+                        <Target key={id} id={id} cx={cx} cy={cy} fw={0.15} fh={0.11} onClick={() => open(id)} />
+                    ))}
+
+                    {/* Video card */}
+                    <Target id="video" cx={0.644} cy={0.786} fw={0.15} fh={0.13} onClick={() => open('video')} />
+
+                    {/* Next button (always enabled — nothing is required) */}
+                    <Target id="next" cx={0.892} cy={0.789} fw={0.12} fh={0.13} onClick={handleNext} showCheck={false} />
+                </div>
             </LandscapeStage>
         </>
     );

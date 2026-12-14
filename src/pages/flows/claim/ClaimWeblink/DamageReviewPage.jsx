@@ -11,8 +11,9 @@ import {
     FaMapMarkerAlt,
     FaCalendarAlt,
 } from 'react-icons/fa';
-import AppHeader from '../../../../components/common/AppHeader';
-import { COLORS } from '../../../../constants/theme';
+import FlutterHeader from '../../../../components/common/FlutterHeader';
+import hdrVehicle from '../../../../assets/hero/hdr_vehicle.png';
+import { FX, fxCard } from '../../../../constants/flutterTheme';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import { getCachedSurveyClaim, getSurveyToken } from '../../../../services/surveyLinkApi';
 import { ROUTES } from './routes';
@@ -93,21 +94,27 @@ const DetailRow = ({ icon, label, value, muted, last, isImg, color }) => (
         style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 8,
-            paddingTop: 6,
-            paddingBottom: 6,
-            borderBottom: last ? 'none' : '1px solid #E2E8F0',
+            gap: 10,
+            paddingTop: 8,
+            paddingBottom: 8,
+            borderBottom: last ? 'none' : '1px solid rgba(255,255,255,0.08)',
         }}
     >
-        <div style={{ width: 26, height: 26, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <div
+            style={{
+                width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                background: 'rgba(44,183,255,0.12)',
+                border: `1px solid ${FX.borderSoft}`,
+                boxShadow: `0 0 10px -3px ${FX.glowSoft}`,
+            }}
+        >
             {isImg
-                ? <img src={icon} alt={label} style={{ width: 22, height: 22, objectFit: 'contain' }} />
-                : <span style={{ fontSize: 18, lineHeight: 1, display: 'flex', color }}>{icon}</span>}
+                ? <img src={icon} alt={label} style={{ width: 18, height: 18, objectFit: 'contain' }} />
+                : <span style={{ fontSize: 16, lineHeight: 1, display: 'flex', color: color || FX.glow }}>{icon}</span>}
         </div>
-        {/* Label with fixed width */}
-        <span style={{ width: 118, fontSize: 13, color: COLORS.textPrimary, fontWeight: 500 }}>{label}</span>
-        {/* Value left-aligned and flexible */}
-        <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: muted ? '#94A3B8' : COLORS.textPrimary }}>{value}</span>
+        <span style={{ width: 118, fontSize: 12.5, color: FX.textMuted, fontWeight: 500 }}>{label}</span>
+        <span style={{ flex: 1, fontSize: 12.5, fontWeight: 600, color: muted ? FX.textFaint : FX.textWhite }}>{value}</span>
     </div>
 );
 
@@ -152,114 +159,90 @@ const DamageReviewPage = () => {
     };
 
     return (
-        <div className="min-h-screen flex flex-col" style={{ background: '#fff' }}>
-            {/* Header */}
-            <AppHeader />
+        <div style={{ minHeight: '100vh', background: FX.pageGradient, display: 'flex', flexDirection: 'column' }}>
+            <div style={{ width: '100%', maxWidth: 480, margin: '0 auto', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                {/* Baked Flutter header (logos + title + back arrow) */}
+                <FlutterHeader src={hdrVehicle} onBack={() => navigate(-1)} />
 
-            {/* Title bar */}
-            <div style={{ background: COLORS.bgPageTitle, padding: '0 12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingTop: 6, paddingBottom: 2 }}>
-                    <button
-                        onClick={() => navigate(-1)}
-                        style={{ background: 'none', border: 'none', color: '#fff', fontSize: 18, cursor: 'pointer', padding: 0, lineHeight: 1 }}
-                    >
-                        ‹
-                    </button>
-                    <span style={{ color: '#fff', fontWeight: 800, fontSize: 16 }}>Vehicle Information</span>
-                </div>
-                <p style={{ color: '#fff', fontSize: 11, fontWeight: 500, paddingBottom: 6, marginLeft: 22 }}>
-                    Upload All Required Documents
-                </p>
-            </div>
+                {/* Scrollable body */}
+                <div style={{ flex: 1, overflowY: 'auto', padding: '4px 12px 8px' }}>
 
-            {/* Scrollable body */}
-            <div style={{ flex: 1, overflowY: 'auto', background: '#fff', paddingBottom: 8 }}>
-
-                {/* ── Vehicle Photos ─── */}
-                <div style={{ padding: '8px 12px 0' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <span style={{ fontSize: 14, fontWeight: 600, color: COLORS.textPrimary }}>Vehicle Photos</span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                            <button onClick={() => scrollPhotos(-1)} style={{ background: 'none', border: 'none', fontSize: 14, cursor: 'pointer', color: COLORS.textSecondary, padding: '2px 4px' }}>‹</button>
-                            <button onClick={() => scrollPhotos(1)} style={{ background: 'none', border: 'none', fontSize: 14, cursor: 'pointer', color: COLORS.textSecondary, padding: '2px 4px' }}>›</button>
-                            <span style={{ fontSize: 11, color: COLORS.textSecondary }}>Swipe</span>
+                    {/* ── Vehicle Photos ─── */}
+                    <div style={{ padding: '10px 2px 0' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                            <span style={{ fontSize: 14, fontWeight: 700, color: FX.textWhite }}>Vehicle Photos</span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                <button onClick={() => scrollPhotos(-1)} style={{ background: 'none', border: 'none', fontSize: 15, cursor: 'pointer', color: FX.glow, padding: '2px 4px' }}>‹</button>
+                                <button onClick={() => scrollPhotos(1)} style={{ background: 'none', border: 'none', fontSize: 15, cursor: 'pointer', color: FX.glow, padding: '2px 4px' }}>›</button>
+                                <span style={{ fontSize: 11, color: FX.textFaint }}>Swipe</span>
+                            </div>
+                        </div>
+                        <div
+                            ref={scrollRef}
+                            style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollbarWidth: 'none', paddingBottom: 4 }}
+                        >
+                            {vehiclePhotos.map((src, i) => (
+                                <div
+                                    key={i}
+                                    style={{
+                                        minWidth: 82, height: 74, borderRadius: 10, overflow: 'hidden',
+                                        background: FX.cardBottom, flexShrink: 0,
+                                        border: i === photoIndex ? `2px solid ${FX.glow}` : `1px solid ${FX.borderSoft}`,
+                                        boxShadow: i === photoIndex ? `0 0 12px -3px ${FX.glowSoft}` : 'none',
+                                    }}
+                                    onClick={() => setPhotoIndex(i)}
+                                >
+                                    <img src={src} alt={`vehicle-${i}`} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                                </div>
+                            ))}
                         </div>
                     </div>
-                    <div
-                        ref={scrollRef}
-                        style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', paddingBottom: 4 }}
-                    >
-                        {vehiclePhotos.map((src, i) => (
-                            <div
-                                key={i}
-                                style={{
-                                    minWidth: 78, height: 70, borderRadius: 8, overflow: 'hidden',
-                                    background: '#F1F5F9', flexShrink: 0,
-                                    border: i === photoIndex ? `2px solid ${COLORS.primary}` : '2px solid transparent',
-                                }}
-                                onClick={() => setPhotoIndex(i)}
-                            >
-                                <img src={src} alt={`vehicle-${i}`} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-                            </div>
+
+                    {/* ── Vehicle Details Card ─── */}
+                    <div style={{ ...fxCard, margin: '12px 0 0', padding: '4px 12px 8px' }}>
+                        <p style={{ fontWeight: 700, fontSize: 14, color: FX.glow, padding: '10px 0 4px' }}>Vehicle Details</p>
+                        {details.vehicle.map((row, i) => (
+                            <DetailRow key={i} {...row} last={i === details.vehicle.length - 1} isImg={false} />
+                        ))}
+                    </div>
+
+                    {/* ── Insured Details Card ─── */}
+                    <div style={{ ...fxCard, margin: '12px 0 0', padding: '4px 12px 8px' }}>
+                        <p style={{ fontWeight: 700, fontSize: 14, color: FX.glow, padding: '10px 0 4px' }}>Insured Details</p>
+                        {details.insured.map((row, i) => (
+                            <DetailRow key={i} {...row} last={i === details.insured.length - 1} isImg={true} />
                         ))}
                     </div>
                 </div>
 
-                {/* ── Vehicle Details Card ─── */}
-                <div style={{ margin: '8px 10px 0', background: '#DAF0FE', borderRadius: 10, padding: '2px 10px 4px' }}>
-                    <p style={{ fontWeight: 700, fontSize: 14, color: COLORS.textPrimary, padding: '6px 0 2px' }}>Vehicle Details</p>
-                    {details.vehicle.map((row, i) => (
-                        <DetailRow key={i} {...row} last={i === details.vehicle.length - 1} isImg={false} />
-                    ))}
+                {/* ── Bottom Buttons ─── */}
+                <div style={{ padding: '10px 12px', display: 'flex', gap: 10 }}>
+                    <button
+                        onClick={handleRestart}
+                        style={{
+                            flex: 1, padding: '13px 0',
+                            background: 'transparent',
+                            color: FX.textWhite,
+                            border: `1.5px solid ${FX.border}`,
+                            borderRadius: 12, fontSize: 14, fontWeight: 700, cursor: 'pointer',
+                        }}
+                    >
+                        Restart Survey
+                    </button>
+                    <button
+                        onClick={handleSubmit}
+                        style={{
+                            flex: 1, padding: '13px 0',
+                            background: FX.btnGradient,
+                            color: '#fff',
+                            border: 'none',
+                            borderRadius: 12, fontSize: 14, fontWeight: 700, cursor: 'pointer',
+                            boxShadow: `0 8px 20px -6px ${FX.btnGlow}`,
+                        }}
+                    >
+                        Submit Survey
+                    </button>
                 </div>
-
-                {/* ── Insured Details Card ─── */}
-                <div style={{ margin: '8px 10px 0', background: '#DAF0FE', borderRadius: 10, padding: '2px 10px 4px' }}>
-                    <p style={{ fontWeight: 700, fontSize: 14, color: COLORS.textPrimary, padding: '6px 0 2px' }}>Insured Details</p>
-                    <div style={{ display: 'flex', gap: 4, marginBottom: 4 }}>
-                        <span style={{ width: 6, height: 6, borderRadius: '50%', background: COLORS.textSecondary, marginTop: 2 }} />
-                        <span style={{ width: 6, height: 6, borderRadius: '50%', background: COLORS.textSecondary, marginTop: 2 }} />
-                        <span style={{ width: 6, height: 6, borderRadius: '50%', background: COLORS.textSecondary, marginTop: 2 }} />
-                    </div>
-                    {details.insured.map((row, i) => (
-                        <DetailRow key={i} {...row} last={i === details.insured.length - 1} isImg={true} />
-                    ))}
-                </div>
-            </div>
-
-            {/* ── Bottom Buttons ─── */}
-            <div
-                style={{
-                    background: '#fff',
-                    padding: '8px 12px',
-                    display: 'flex', gap: 8,
-                    maxWidth: 448,
-                }}
-            >
-                <button
-                    onClick={handleRestart}
-                    style={{
-                        flex: 1, padding: '10px 0',
-                        background: '#fff',
-                        color: COLORS.textSecondary,
-                        border: `1.5px solid ${COLORS.borderInput}`,
-                        borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer',
-                    }}
-                >
-                    Restart Survey
-                </button>
-                <button
-                    onClick={handleSubmit}
-                    style={{
-                        flex: 1, padding: '10px 0',
-                        background: COLORS.btnPrimary,
-                        color: '#fff',
-                        border: 'none',
-                        borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer',
-                    }}
-                >
-                    Submit Survey
-                </button>
             </div>
         </div>
     );

@@ -1,17 +1,22 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircleFilled } from '@ant-design/icons';
-import AppHeader from '../../../../components/common/AppHeader';
-import PageTitleBar from '../../../../components/common/PageTitleBar';
-import BottomButton from '../../../../components/common/BottomButton';
+import { FaRegClock, FaHourglassHalf, FaCheckCircle } from 'react-icons/fa';
+import FlutterHeader from '../../../../components/common/FlutterHeader';
+import hdrDocument from '../../../../assets/hero/hdr_document.png';
+import { FX, fxCard as FX_CARD } from '../../../../constants/flutterTheme';
 import DocumentCameraModal from '../../../../components/modals/DocumentCameraModal';
-import { COLORS } from '../../../../constants/theme';
 import { ROUTES } from './routes';
-import PrimaryButton from '../../../../components/common/PrimaryButton';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
-import SecondaryButton from '../../../../components/common/SecondaryButton';
-import greenTickIcon from '../../../../assets/icons/greenTick.svg';
-import pendingIcon from '../../../../assets/icons/pending.svg';
+
+// Dark-glow equivalents of the old light COLORS tokens.
+const COLORS = {
+    textPrimary: '#FFFFFF',
+    textSecondary: 'rgba(255,255,255,0.6)',
+    primary: FX.glow,
+    textGreen: '#4ADE80',
+    statusCompleted: '#22C55E',
+    statusPending: '#FCA5A5',
+};
 import claimFormIcon from '../../../../assets/icons/claim-form.svg';
 import drivingLicenseIcon from '../../../../assets/icons/driving-license.svg';
 import registrationCertificateIcon from '../../../../assets/icons/registration-certificate.svg';
@@ -124,29 +129,21 @@ const DocumentUploadPage = () => {
     };
 
     return (
-        <div className="min-h-screen flex flex-col" >
-            {/* Header */}
-            <AppHeader />
+        <div className="min-h-screen flex flex-col" style={{ background: FX.pageGradient }}>
+          <div style={{ width: '100%', maxWidth: 480, margin: '0 auto', display: 'flex', flexDirection: 'column', flex: 1 }}>
+            {/* Baked Flutter header */}
+            <FlutterHeader src={hdrDocument} onBack={() => navigate(-1)} />
 
-            {/* Page Title */}
-            <PageTitleBar title="Document Upload" subtitle="Upload All Required Documents" />
-
-            <div className="bg-white">
-                {/* Upload Progress */}
-                <div className="mx-4 mt-4 rounded-2xl p-4 main-bg">
-                    <p className="text-sm font-semibold mb-2" style={{ color: COLORS.textPrimary }}>Upload Progress</p>
-                    <div className="w-full h-2 rounded-full mb-2 overflow-hidden" style={{ background: '#E2E8F0' }}>
+            <div>
+                {/* Upload Progress bar + "0 / 7" */}
+                <div className="mx-4 mt-4 flex items-center gap-3">
+                    <div className="flex-1 h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.12)' }}>
                         <div
-                            className="h-2 rounded-full transition-all"
-                            style={{ width: `${progressPercent}%`, background: COLORS.primary }}
+                            className="h-full rounded-full transition-all"
+                            style={{ width: `${progressPercent}%`, background: FX.btnGradient, boxShadow: `0 0 10px ${FX.glowSoft}` }}
                         />
                     </div>
-                    <p className="text-sm" style={{ color: COLORS.textPrimary }}>
-                        {completedCount} Of {totalCount} Completed
-                    </p>
-                    <p className="text-sm" style={{ color: COLORS.textPrimary }}>
-                        {requiredCount} Required {optionalCount} Optional
-                    </p>
+                    <span className="text-base font-bold" style={{ color: FX.textWhite }}>{completedCount} / {totalCount}</span>
                 </div>
 
                 {/* Document Cards */}
@@ -156,32 +153,40 @@ const DocumentUploadPage = () => {
                         return (
                             <div
                                 key={doc.id}
-                                className="main-bg rounded-2xl p-3" >
+                                className="rounded-2xl p-3" style={{ ...FX_CARD }}>
                                 {/* Doc Title Row */}
-                                <div className="flex items-center justify-between mb-1">
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-8 h-8 rounded border flex items-center justify-center" style={{ borderColor: doc.borderColor, backgroundColor: doc.bgColor }}>
-                                            <img src={doc.icon} alt={doc.label} className="w-5 h-5" />
+                                <div className="flex items-center justify-between mb-2" style={{ gap: 8 }}>
+                                    <div className="flex items-center gap-3" style={{ minWidth: 0 }}>
+                                        <div
+                                            className="flex items-center justify-center shrink-0"
+                                            style={{ width: 52, height: 52, borderRadius: 12, background: doc.borderColor, boxShadow: `0 6px 16px -6px ${doc.borderColor}` }}
+                                        >
+                                            <img src={doc.icon} alt={doc.label} style={{ width: 24, height: 24, filter: 'brightness(0) invert(1)' }} />
                                         </div>
-                                        <span className="font-semibold text-sm" style={{ color: COLORS.textPrimary }}>{doc.label}</span>
-                                        {isDone ? (
-                                            <img src={greenTickIcon} alt="submitted" className="w-5 h-5" />
-                                        ) : (
-                                            <img src={pendingIcon} alt="pending" className="w-5 h-5" />
-                                        )}
+                                        <span className="font-bold" style={{ color: FX.textWhite, fontSize: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{doc.label}</span>
+                                        {!isDone && doc.required ? (
+                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
+                                                <FaHourglassHalf style={{ color: '#F87171', fontSize: 14 }} />
+                                                <span style={{ color: '#F87171', fontSize: 18, fontWeight: 700, lineHeight: 1 }}>*</span>
+                                            </span>
+                                        ) : null}
+                                        {isDone ? <FaCheckCircle style={{ color: FX.green2, fontSize: 18, flexShrink: 0 }} /> : null}
                                     </div>
                                     <span
-                                        className="text-sm px-2 py-0.5 rounded-full border"
+                                        className="flex items-center gap-1.5 rounded-full shrink-0"
                                         style={{
-                                            color: isDone ? COLORS.textGreen : COLORS.statusPending,
-                                            borderColor: isDone ? COLORS.statusCompleted : COLORS.statusPending,
-                                            backgroundColor: isDone ? COLORS.statusCompleted + '20' : COLORS.statusPending + '20',
+                                            padding: '6px 14px', fontSize: 14, fontWeight: 600, color: '#fff',
+                                            background: isDone
+                                                ? 'linear-gradient(90deg, #16A34A, #22C55E)'
+                                                : 'linear-gradient(90deg, #F97316, #EF4444)',
+                                            boxShadow: isDone ? '0 4px 12px -4px rgba(34,197,94,0.6)' : '0 4px 12px -4px rgba(239,68,68,0.6)',
                                         }}
                                     >
+                                        {isDone ? <FaCheckCircle style={{ fontSize: 13 }} /> : <FaRegClock style={{ fontSize: 13 }} />}
                                         {isDone ? 'Submitted' : 'Pending'}
                                     </span>
                                 </div>
-                                <p className="text-sm mb-3 ml-7" style={{ color: COLORS.textPrimary }}>{doc.desc}</p>
+                                <p className="text-sm mb-3" style={{ color: FX.textMuted, marginLeft: 64 }}>{doc.desc}</p>
 
                                 {/* Others → list of entered document names. */}
                                 {doc.isOther && uploaded[doc.id]?.documents?.length > 0 ? (
@@ -198,18 +203,18 @@ const DocumentUploadPage = () => {
 
                                 {/* Action Buttons */}
                                 <div className="flex gap-3">
-                                    <PrimaryButton
-                                        label='Camera'
+                                    <button
                                         onClick={() => openModal(doc, 'camera')}
-                                        className="flex-1 py-2.5 rounded-xl text-white text-sm font-semibold"
-                                        style={{ width: '181px', height: '37px', }}
-                                    />
-                                    <SecondaryButton
-                                        label='Gallery'
+                                        style={{ flex: 1, height: 37, borderRadius: 10, border: 'none', background: FX.btnGradient, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', boxShadow: `0 6px 16px -6px ${FX.btnGlow}` }}
+                                    >
+                                        Camera
+                                    </button>
+                                    <button
                                         onClick={() => openModal(doc, 'gallery')}
-                                        // className="flex-1 py-2.5 rounded-xl text-white text-sm font-semibold"
-                                        style={{ width: '181px', height: '37px', }}
-                                    />
+                                        style={{ flex: 1, height: 37, borderRadius: 10, background: 'transparent', color: '#fff', border: `1.5px solid ${FX.border}`, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+                                    >
+                                        Gallery
+                                    </button>
                                 </div>
                             </div>
                         );
@@ -224,7 +229,13 @@ const DocumentUploadPage = () => {
                                   : `${dmsSync.done} file(s) uploaded to your claim`}
                         </p>
                     ) : null}
-                    <BottomButton label="Next" disabled={dmsSync.pending > 0} onClick={handleNext} />
+                    <button
+                        onClick={handleNext}
+                        disabled={dmsSync.pending > 0}
+                        style={{ width: '100%', padding: '14px 0', border: 'none', borderRadius: 12, background: FX.btnGradient, color: '#fff', fontSize: 16, fontWeight: 700, cursor: dmsSync.pending > 0 ? 'not-allowed' : 'pointer', opacity: dmsSync.pending > 0 ? 0.5 : 1, boxShadow: `0 8px 20px -6px ${FX.btnGlow}` }}
+                    >
+                        Next
+                    </button>
                 </div>
 
                 {/* Document Camera Modal */}
@@ -238,6 +249,7 @@ const DocumentUploadPage = () => {
                     onSaveOther={handleSaveOther}
                 />
             </div>
+          </div>
         </div>
     );
 };

@@ -7,6 +7,7 @@ import {
     cancelTraining,
     deleteAnnotationPhoto,
     getTrainingStatus,
+    importAnnotationExport,
     listAnnotationPhotos,
     saveAnnotation,
     startTraining,
@@ -70,12 +71,19 @@ function fromSavedAnnotations(annotations) {
 const AnnotationStudioPage = () => {
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
+    const importInputRef = useRef(null);
 
     const [vehicleType, setVehicleType] = useState('car');
     const [photos, setPhotos] = useState([]);
     const [photosLoading, setPhotosLoading] = useState(false);
     const [photosError, setPhotosError] = useState(null);
     const [uploading, setUploading] = useState(false);
+    // Import of an export .zip from an external labeling tool (Label Studio /
+    // CVAT / Roboflow) -- the recommended way to annotate at volume; the
+    // built-in editor below stays for quick fixes and small batches.
+    const [importing, setImporting] = useState(false);
+    const [importSummary, setImportSummary] = useState(null);
+    const [importError, setImportError] = useState(null);
 
     const [activePhotoId, setActivePhotoId] = useState(null);
     const [polygons, setPolygons] = useState([]);
@@ -205,6 +213,24 @@ const AnnotationStudioPage = () => {
     };
 
     const handleUploadClick = () => fileInputRef.current?.click();
+
+    const handleImportSelected = async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        setImporting(true);
+        setImportError(null);
+        setImportSummary(null);
+        try {
+            const summary = await importAnnotationExport(file, vehicleType);
+            setImportSummary(summary);
+            refreshPhotos();
+        } catch (err) {
+            setImportError(err.message);
+        } finally {
+            setImporting(false);
+        }
+    };
 
     const handleFilesSelected = async (e) => {
         const files = Array.from(e.target.files || []);
@@ -343,10 +369,55 @@ const AnnotationStudioPage = () => {
                         </button>
                         <div style={{ fontSize: 11, color: PALETTE.muted, marginTop: 4 }}>Supported: JPG, JPEG, PNG — multiple at once</div>
                     </div>
+                    <div>
+                        <input
+                            ref={importInputRef}
+                            type="file"
+                            accept=".zip"
+                            style={{ display: 'none' }}
+                            onChange={handleImportSelected}
+                        />
+                        <button
+                            onClick={() => importInputRef.current?.click()}
+                            disabled={importing}
+                            style={{ ...btn(importing ? '#9CA3AF' : '#7C3AED') }}
+                        >
+                            {importing ? 'Importing…' : '⇪ Import Annotated Export (.zip)'}
+                        </button>
+                        <div style={{ fontSize: 11, color: PALETTE.muted, marginTop: 4 }}>
+                            From Label Studio / CVAT / Roboflow — COCO or YOLO export
+                        </div>
+                    </div>
                     <button onClick={() => refreshPhotos()} disabled={photosLoading} style={{ ...btn('#fff', PALETTE.muted), border: `1px solid ${PALETTE.cardBorder}` }}>
                         {photosLoading ? 'Refreshing…' : '↻ Refresh'}
                     </button>
                 </div>
+
+                {importError && (
+                    <div style={{ background: '#FEF2F2', color: '#DC2626', border: '1px solid #FCA5A5', borderRadius: 6, padding: '8px 12px', fontSize: 12, marginBottom: 12 }}>
+                        Import failed — {importError}
+                    </div>
+                )}
+
+                {importSummary && (
+                    <div style={{ background: '#F5F3FF', color: '#5B21B6', border: '1px solid #DDD6FE', borderRadius: 6, padding: '8px 12px', fontSize: 12, marginBottom: 12, lineHeight: 1.6 }}>
+                        Imported <strong>{importSummary.images_imported}</strong> image(s) and{' '}
+                        <strong>{importSummary.annotations_imported}</strong> annotation(s) from a{' '}
+                        {importSummary.export_format} export into the {importSummary.vehicle_type} training pool.
+                        {Object.keys(importSummary.per_class || {}).length > 0 && (
+                            <> Per class: {Object.entries(importSummary.per_class).map(([k, v]) => `${k} ${v}`).join(', ')}.</>
+                        )}
+                        {Object.keys(importSummary.skipped_classes || {}).length > 0 && (
+                            <div style={{ color: '#B45309', marginTop: 4 }}>
+                                Skipped unknown class(es): {Object.entries(importSummary.skipped_classes).map(([k, v]) => `${k} (${v})`).join(', ')} —
+                                rename them in the labeling tool to: crack, dent, glass_shatter, lamp_broken, scratch, tire_flat.
+                            </div>
+                        )}
+                        <div style={{ marginTop: 4 }}>
+                            These go straight into the training pool (not the gallery below) — click "Start Training" when you're done importing.
+                        </div>
+                    </div>
+                )}
 
                 {photosError && (
                     <div style={{ background: '#FEF2F2', color: '#DC2626', border: '1px solid #FCA5A5', borderRadius: 6, padding: '8px 12px', fontSize: 12, marginBottom: 12 }}>

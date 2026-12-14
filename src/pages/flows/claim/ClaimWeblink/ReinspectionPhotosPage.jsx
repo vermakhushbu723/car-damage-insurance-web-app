@@ -2,9 +2,18 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaCheckCircle, FaFileAlt } from 'react-icons/fa';
 import AppHeader from '../../../../components/common/AppHeader';
+import { FX } from '../../../../constants/flutterTheme';
 import DocumentCameraModal from '../../../../components/modals/DocumentCameraModal';
 import { stampImageUrl } from '../../../../utils/photoStamp';
-import { COLORS } from '../../../../constants/theme';
+import { COLORS as THEME } from '../../../../constants/theme';
+const COLORS = {
+    ...THEME,
+    bgPageTitle: 'linear-gradient(180deg, #123E86 0%, #0C2C60 100%)',
+    textSecondary: 'rgba(255,255,255,0.6)',
+    textPrimary: '#FFFFFF',
+    primary: FX.glow,
+    bgCard: 'rgba(255,255,255,0.05)',
+};
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import { ROUTES } from './routes';
 import { fetchSurveyClaim, getSurveyToken, surveyFileUrl, uploadRepair } from '../../../../services/surveyLinkApi';
@@ -194,9 +203,9 @@ const ReinspectionPhotosPage = () => {
     };
 
     return (
-        <div className="min-h-screen flex flex-col" style={{ background: '#fff' }}>
+        <div className="min-h-screen flex flex-col" style={{ background: FX.pageGradient }}>
             {/* Header */}
-            <AppHeader />
+            <AppHeader dark />
 
             {/* Title bar */}
             <div
@@ -216,7 +225,7 @@ const ReinspectionPhotosPage = () => {
             </div>
 
             {/* Body */}
-            <div style={{ flex: 1, overflowY: 'auto', padding: '16px 14px 12px', background: '#fff' }}>
+            <div style={{ flex: 1, overflowY: 'auto', padding: '16px 14px 12px', maxWidth: 480, width: '100%', margin: '0 auto', background: 'transparent' }}>
 
                 {/* ── Progress bar ─── */}
                 <div style={{ marginBottom: 16 }}>
@@ -224,7 +233,7 @@ const ReinspectionPhotosPage = () => {
                         <span style={{ fontSize: 13, color: COLORS.textSecondary }}>No of photos uploaded</span>
                         <span style={{ fontSize: 13, fontWeight: 700, color: COLORS.textPrimary }}>{uploadedCount}</span>
                     </div>
-                    <div style={{ height: 6, background: '#E2E8F0', borderRadius: 99, overflow: 'hidden' }}>
+                    <div style={{ height: 6, background: 'rgba(255,255,255,0.12)', borderRadius: 99, overflow: 'hidden' }}>
                         <div style={{
                             height: '100%', width: `${progress}%`,
                             background: COLORS.primary, borderRadius: 99, transition: 'width 0.4s ease',
@@ -234,7 +243,7 @@ const ReinspectionPhotosPage = () => {
 
                 {/* ── Under repair / Reinspection photo ─── */}
                 <div style={{
-                    background: '#DAF0FE', borderRadius: 14,
+                    background: '#0F3268', borderRadius: 14,
                     padding: '14px 14px',
                     marginBottom: 12,
                 }}>
@@ -274,7 +283,7 @@ const ReinspectionPhotosPage = () => {
                             onClick={handleReinspectionGallery}
                             style={{
                                 flex: 1, padding: '12px 0',
-                                background: '#fff', color: COLORS.primary,
+                                background: 'rgba(255,255,255,0.06)', color: COLORS.primary,
                                 border: `1.5px solid ${COLORS.primary}`, borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer',
                             }}
                         >
@@ -321,7 +330,7 @@ const ReinspectionPhotosPage = () => {
                         style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollbarWidth: 'none', paddingBottom: 4 }}
                     >
                         {vehiclePhotos.map((src, i) => (
-                            <div key={i} style={{ minWidth: 100, height: 88, borderRadius: 10, overflow: 'hidden', background: '#F1F5F9', flexShrink: 0 }}>
+                            <div key={i} style={{ minWidth: 100, height: 88, borderRadius: 10, overflow: 'hidden', background: '#0A2550', flexShrink: 0 }}>
                                 <img src={src} alt={`v-${i}`} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                             </div>
                         ))}
@@ -333,7 +342,7 @@ const ReinspectionPhotosPage = () => {
                     Upload repair bill / invoice
                 </p>
                 <div style={{
-                    background: '#DAF0FE', borderRadius: 14, padding: '14px 14px',
+                    background: '#0F3268', borderRadius: 14, padding: '14px 14px',
                     marginBottom: 16,
                 }}>
                     {/* Status row */}
@@ -343,7 +352,7 @@ const ReinspectionPhotosPage = () => {
 
                     {/* File preview */}
                     {billFile instanceof File && (
-                        <div style={{ marginBottom: 10, padding: '8px 12px', background: '#fff', borderRadius: 8, fontSize: 13, color: COLORS.textSecondary, display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div style={{ marginBottom: 10, padding: '8px 12px', background: 'rgba(255,255,255,0.06)', borderRadius: 8, fontSize: 13, color: COLORS.textSecondary, display: 'flex', alignItems: 'center', gap: 8 }}>
                             <FaFileAlt /> {billFile.name}
                         </div>
                     )}
@@ -354,7 +363,7 @@ const ReinspectionPhotosPage = () => {
 
                     {/* Gallery / File / Camera options */}
                     <div style={{
-                        background: '#fff', borderRadius: 10,
+                        background: 'rgba(255,255,255,0.06)', borderRadius: 10,
                         display: 'flex', alignItems: 'stretch',
                         overflow: 'hidden',
                         border: '1px solid #E2E8F0',
@@ -412,7 +421,7 @@ const ReinspectionPhotosPage = () => {
             {/* ── Submit ─── */}
             <div style={{
                 // position: 'fixed', bottom: 0, left: 0, right: 0,
-                background: '#fff', padding: '12px 16px',
+                background: 'rgba(255,255,255,0.06)', padding: '12px 16px',
                 // boxShadow: '0 -2px 12px rgba(0,0,0,0.08)',
                 maxWidth: 448,
                 // margin: '0 auto',

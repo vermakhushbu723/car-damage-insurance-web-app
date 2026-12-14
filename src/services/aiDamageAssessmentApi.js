@@ -135,6 +135,24 @@ export async function uploadAnnotationPhotos(files, vehicleType) {
     return parseOrThrow(response);
 }
 
+/**
+ * Uploads an export .zip from an external labeling tool (Label Studio, CVAT,
+ * Roboflow) -- the backend converts it into YOLO labels in the training pool.
+ * Returns a summary: how many images/annotations landed, and which class
+ * names it didn't recognise.
+ */
+export async function importAnnotationExport(file, vehicleType) {
+    const form = new FormData();
+    form.append('vehicle_type', vehicleType);
+    form.append('export', file);
+
+    const response = await fetch(`${BASE_URL}/api/v1/annotations/import`, {
+        method: 'POST',
+        body: form,
+    });
+    return parseOrThrow(response);
+}
+
 /** Lists uploaded photos (annotated + pending) for a vehicle type, newest first. */
 export async function listAnnotationPhotos(vehicleType) {
     const response = await fetch(`${BASE_URL}/api/v1/annotations/photos?vehicle_type=${vehicleType}`);

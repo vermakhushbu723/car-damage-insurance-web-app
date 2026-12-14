@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AppHeader from '../../../../components/common/AppHeader';
-import BottomButton from '../../../../components/common/BottomButton';
-import { COLORS } from '../../../../constants/theme';
+import { FX, fxCard } from '../../../../constants/flutterTheme';
 import { ROUTES } from './routes';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import claimFormIcon from '../../../../assets/icons/claim-form.svg';
@@ -102,133 +101,133 @@ const ClaimStartPage = () => {
             : '';
     })();
 
+    const btnStyle = (disabled) => ({
+        width: '100%', padding: '14px 0', border: 'none', borderRadius: 12,
+        background: FX.btnGradient, color: '#fff', fontSize: 15, fontWeight: 700,
+        cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1,
+        boxShadow: `0 8px 20px -6px ${FX.btnGlow}`,
+    });
+
     return (
-        <div
-            className="min-h-dvh flex flex-col"
-            style={{ background: COLORS.bgApp }}
-        >
-            {/* Header */}
-            <div className="shrink-0">
-                <AppHeader />
-            </div>
+        <div style={{ minHeight: '100dvh', background: FX.pageGradient, display: 'flex', flexDirection: 'column' }}>
+            <div style={{ width: '100%', maxWidth: 480, margin: '0 auto', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                {/* Header (real insurer branding) */}
+                <AppHeader dark />
 
-            {/* Title Section */}
-            <div className="px-4 py-1 text-center shrink-0">
-                <h2
-                    className="text-sm font-semibold leading-snug"
-                    style={{ color: COLORS.primaryDark }}
-                >
-                    Thank You For Reporting Motor Claim With{' '}
-                    <span className="text-sm leading-snug underline" style={{ color: COLORS.primaryDark }}>
-                        {claim?.insurer?.name || 'United India Insurance Co. Ltd.'}
-                    </span>
-                </h2>
-            </div>
-
-            {/* Main content card — fills remaining height, no scroll */}
-            <div className="flex-1 flex flex-col main-bg">
-                {/* Info Card (not after the form is submitted) */}
-                {submitted ? null : (
-                <div
-                    className="mx-3 mt-3 mb-2 rounded-md px-4 py-2 text-center bg-white border border-[#C5C5C5] shrink-0"
-                >
-                    <p
-                        className="text-sm leading-snug"
-                        style={{ color: COLORS.textPrimary }}
-                    >
-                        Before you click the "Start" button, please keep following documents handy; as essential to proceed further in survey
-                    </p>
+                {/* Title Section */}
+                <div style={{ padding: '6px 16px', textAlign: 'center' }}>
+                    <h2 style={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.4, color: FX.textWhite }}>
+                        Thank You For Reporting Motor Claim With{' '}
+                        <span style={{ textDecoration: 'underline', color: FX.glow }}>
+                            {claim?.insurer?.name || 'United India Insurance Co. Ltd.'}
+                        </span>
+                    </h2>
                 </div>
-                )}
 
-                {/* Claim details entered at intimation (survey link) */}
-                {claim ? (
-                    <div className={`mx-3 mb-2 rounded-md bg-white border border-[#C5C5C5] px-4 py-2 shrink-0${submitted ? " mt-3" : ""}`}>
-                        <p className="text-sm font-semibold mb-1" style={{ color: COLORS.primary }}>Claim Details</p>
-                        <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-                            {detailRows(claim).map(([label, value]) => (
-                                <React.Fragment key={label}>
-                                    <span className="text-xs" style={{ color: COLORS.textSecondary }}>{label}</span>
-                                    <span className="text-xs font-medium break-words" style={{ color: COLORS.textPrimary }}>{value}</span>
-                                </React.Fragment>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '0 12px 12px' }}>
+                    {/* Info Card (not after the form is submitted) */}
+                    {submitted ? null : (
+                        <div style={{ ...fxCard, padding: '10px 14px', margin: '6px 0', textAlign: 'center' }}>
+                            <p style={{ fontSize: 13, lineHeight: 1.4, color: FX.textMuted }}>
+                                Before you click the "Start" button, please keep following documents handy; as essential to proceed further in survey
+                            </p>
+                        </div>
+                    )}
+
+                    {/* Claim details entered at intimation (survey link) */}
+                    {claim ? (
+                        <div style={{ ...fxCard, padding: '10px 14px', marginBottom: 8 }}>
+                            <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 6, color: FX.glow }}>Claim Details</p>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 12, rowGap: 3 }}>
+                                {detailRows(claim).map(([label, value]) => (
+                                    <React.Fragment key={label}>
+                                        <span style={{ fontSize: 12, color: FX.textFaint }}>{label}</span>
+                                        <span style={{ fontSize: 12, fontWeight: 600, wordBreak: 'break-word', color: FX.textWhite }}>{value}</span>
+                                    </React.Fragment>
+                                ))}
+                            </div>
+                        </div>
+                    ) : null}
+
+                    {submitted ? (
+                        <div style={{ ...fxCard, padding: '20px 16px', marginBottom: 8, textAlign: 'center', border: `1px solid ${FX.green2}` }}>
+                            <div style={{ margin: '0 auto 8px', width: 48, height: 48, borderRadius: '50%', background: FX.green2, color: '#fff', fontSize: 24, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 16px ${FX.greenGlow}` }}>✓</div>
+                            <p style={{ fontSize: 16, fontWeight: 700, color: FX.green2 }}>Form Already Submitted</p>
+                            <p style={{ marginTop: 4, fontSize: 13, color: FX.textMuted }}>
+                                The survey for this claim{claim?.claimNo ? ` (${claim.claimNo})` : ''} was already submitted
+                                {submittedOn ? ` on ${submittedOn}` : ''}. You do not need to fill it again.
+                            </p>
+                            {claim?.repairCompletedAt ? (
+                                <p style={{ marginTop: 4, fontSize: 13, color: FX.textMuted }}>
+                                    Your repair / reinspection photos and repair bill are also received.
+                                </p>
+                            ) : null}
+                            <p style={{ marginTop: 8, fontSize: 12, color: FX.textFaint }}>
+                                Thank you! Our team will contact you if anything more is needed.
+                            </p>
+                        </div>
+                    ) : null}
+
+                    {/* Link opened again after the survey: the repair / reinspection photos and the repair bill. */}
+                    {submitted && !justSubmitted && !claim?.repairCompletedAt && claim?.status !== 'Closed' ? (
+                        <div style={{ ...fxCard, padding: '16px', marginBottom: 8 }}>
+                            <p style={{ fontSize: 14, fontWeight: 700, color: FX.glow }}>Repair / Reinspection</p>
+                            <p style={{ marginTop: 4, fontSize: 13, color: FX.textMuted }}>
+                                When the vehicle is repaired, send the repair / reinspection photos and the repair bill (invoice) here.
+                            </p>
+                            <div style={{ marginTop: 12 }}>
+                                <button
+                                    style={btnStyle(false)}
+                                    onClick={() => navigate(claim?.repairSubmittedAt ? ROUTES.REPAIR_SUBMISSION : ROUTES.REINSPECTION_PHOTOS)}
+                                >
+                                    {claim?.repairSubmittedAt ? 'Upload Repair Bill' : 'Upload Repair Photos & Bill'}
+                                </button>
+                            </div>
+                        </div>
+                    ) : null}
+
+                    {submitted ? null : error ? (
+                        <p style={{ margin: '0 0 8px', borderRadius: 8, padding: '8px 12px', fontSize: 13, textAlign: 'center', background: 'rgba(239,68,68,0.18)', color: '#FCA5A5' }}>{error}</p>
+                    ) : null}
+
+                    {/* Documents List */}
+                    {submitted ? null : (
+                        <div style={{ padding: '6px 2px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+                            {documents.map((doc, i) => (
+                                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                                    <div
+                                        style={{
+                                            width: 40, height: 40, borderRadius: 10, flexShrink: 0,
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                            background: doc.iconBg + '22', border: `1.5px solid ${doc.iconBg}`,
+                                            boxShadow: `0 0 10px -3px ${doc.iconBg}`,
+                                        }}
+                                    >
+                                        <img src={doc.icon} alt={doc.label} style={{ width: 20, height: 20 }} />
+                                    </div>
+                                    <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
+                                        <p style={{ fontSize: 13.5, fontWeight: 500, lineHeight: 1.4, color: FX.textWhite }}>
+                                            {doc.label}
+                                        </p>
+                                    </div>
+                                </div>
                             ))}
                         </div>
-                    </div>
-                ) : null}
-                {submitted ? (
-                    <div className="mx-3 mb-2 rounded-lg border border-[#86EFAC] bg-[#F0FDF4] px-4 py-5 text-center">
-                        <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#22C55E] text-2xl font-bold text-white">✓</div>
-                        <p className="text-base font-bold" style={{ color: '#15803D' }}>Form Already Submitted</p>
-                        <p className="mt-1 text-sm" style={{ color: COLORS.textPrimary }}>
-                            The survey for this claim{claim?.claimNo ? ` (${claim.claimNo})` : ''} was already submitted
-                            {submittedOn ? ` on ${submittedOn}` : ''}. You do not need to fill it again.
-                        </p>
-                        {claim?.repairCompletedAt ? (
-                            <p className="mt-1 text-sm" style={{ color: COLORS.textPrimary }}>
-                                Your repair / reinspection photos and repair bill are also received.
-                            </p>
-                        ) : null}
-                        <p className="mt-2 text-xs" style={{ color: COLORS.textSecondary }}>
-                            Thank you! Our team will contact you if anything more is needed.
-                        </p>
-                    </div>
-                ) : null}
+                    )}
 
-                {/* Link opened again after the survey: the repair / reinspection photos and the repair bill. */}
-                {submitted && !justSubmitted && !claim?.repairCompletedAt && claim?.status !== 'Closed' ? (
-                    <div className="mx-3 mb-2 rounded-lg border border-[#C5C5C5] bg-white px-4 py-4">
-                        <p className="text-sm font-semibold" style={{ color: COLORS.primary }}>Repair / Reinspection</p>
-                        <p className="mt-1 text-sm" style={{ color: COLORS.textPrimary }}>
-                            When the vehicle is repaired, send the repair / reinspection photos and the repair bill (invoice) here.
-                        </p>
-                        <div className="mt-3">
-                            <BottomButton
-                                label={claim?.repairSubmittedAt ? 'Upload Repair Bill' : 'Upload Repair Photos & Bill'}
-                                onClick={() => navigate(claim?.repairSubmittedAt ? ROUTES.REPAIR_SUBMISSION : ROUTES.REINSPECTION_PHOTOS)}
-                            />
-                        </div>
-                    </div>
-                ) : null}
-                {submitted ? null : error ? (
-                    <p className="mx-3 mb-2 rounded-md px-3 py-2 text-sm text-center" style={{ background: '#FEE2E2', color: '#B91C1C' }}>{error}</p>
-                ) : null}
-
-                {/* Documents List — flex-1 so it shares remaining space */}
-                {submitted ? null : (
-                <div className="px-4 py-1 flex flex-col gap-5">
-                    {documents.map((doc, i) => (
-                        <div key={i} className="flex items-center gap-3">
-                            {/* Icon Box */}
-                            <div
-                                className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-                                style={{ background: doc.iconBg + '22', border: `1.5px solid ${doc.iconBg}` }}
+                    {/* Bottom Button */}
+                    {submitted ? null : (
+                        <div style={{ padding: '14px 2px 2px', marginTop: 'auto' }}>
+                            <button
+                                style={btnStyle(!!error)}
+                                disabled={!!error}
+                                onClick={() => navigate(ROUTES.OWNER_VEHICLE_DETAILS)}
                             >
-                                <img src={doc.icon} alt={doc.label} className="w-5 h-5" />
-                            </div>
-                            {/* Label */}
-                            <div className="flex-1 flex items-center">
-                                <p
-                                    className="text-sm font-medium leading-snug"
-                                    style={{ color: COLORS.textPrimary }}
-                                >
-                                    {doc.label}
-                                </p>
-                            </div>
+                                Start
+                            </button>
                         </div>
-                    ))}
+                    )}
                 </div>
-                )}
-
-                {/* Bottom Button (not when the form is already submitted) */}
-                {submitted ? null : (
-                <div className="px-4 py-3 shrink-0">
-                    <BottomButton
-                        label="Start"
-                        disabled={!!error}
-                        onClick={() => navigate(ROUTES.OWNER_VEHICLE_DETAILS)}
-                    />
-                </div>
-                )}
             </div>
         </div>
     );

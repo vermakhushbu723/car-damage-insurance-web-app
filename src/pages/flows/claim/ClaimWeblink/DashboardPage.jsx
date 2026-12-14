@@ -3,8 +3,21 @@ import { useNavigate } from 'react-router-dom';
 import { SearchOutlined, CloseCircleFilled } from '@ant-design/icons';
 import AppHeader from '../../../../components/common/AppHeader';
 import ClaimListCard from '../../../../components/common/ClaimListCard';
-import { COLORS } from '../../../../constants/theme';
+import { COLORS as THEME } from '../../../../constants/theme';
+import { FX } from '../../../../constants/flutterTheme';
 import { ROUTES } from './routes';
+
+// Keep the colourful stat-card gradients, remap neutral tokens to the dark theme.
+const COLORS = {
+    ...THEME,
+    bgApp: 'linear-gradient(180deg, #123E86 0%, #0C2C60 100%)',
+    bgInput: 'rgba(255,255,255,0.06)',
+    borderInput: 'rgba(46,139,240,0.35)',
+    textSecondary: 'rgba(255,255,255,0.6)',
+    textPrimary: '#FFFFFF',
+    bgCard: 'rgba(255,255,255,0.05)',
+    primary: FX.glow,
+};
 import { DEMO_CLAIMS } from '../../../../constants/demoClaims';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import totalClaimsIcon from '../../../../assets/icons/TotalClaims.svg';
@@ -100,20 +113,20 @@ const DashboardPage = () => {
     };
 
     return (
-        <div className="min-h-screen flex flex-col" >
-            <AppHeader />
+        <div className="min-h-screen flex flex-col" style={{ background: FX.pageGradient }}>
+            <AppHeader dark />
 
-            <div className="" style={{ background: COLORS.bgApp }}>
+            <div className="" style={{ maxWidth: 480, margin: '0 auto', width: '100%' }}>
                 <div className="px-4 pt-2 pb-2">
                     <p className="text-base font-semibold" style={{ color: '#fff' }}>
                         Welcome{' '}
-                        <span className="underline font-bold" style={{ color: '#fff' }}>
+                        <span className="underline font-bold" style={{ color: FX.glow }}>
                             XYZ Automobiles
                         </span>
                     </p>
                 </div>
 
-                <div className="login-card" style={{ background: '#FFFFFF' }}>
+                <div className="login-card" style={{ background: 'transparent' }}>
 
                     <div className="grid grid-cols-2 gap-3 mb-4">
                         {statsCards.map((card, i) => {

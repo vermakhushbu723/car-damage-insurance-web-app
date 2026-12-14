@@ -1,7 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaEnvelope, FaFileAlt, FaFileSignature, FaMobileAlt, FaShieldAlt, FaUser } from 'react-icons/fa';
-import AppHeader from '../../../../components/common/AppHeader';
+import FlutterHeader from '../../../../components/common/FlutterHeader';
+import hdrVehicle from '../../../../assets/hero/hdr_vehicle.png';
+import { FX, fxCard } from '../../../../constants/flutterTheme';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
 import { ROUTES } from './routes';
 import { getCachedSurveyClaim, getSurveyToken, submitSurvey, uploadSurveyFile, urlToBlob } from '../../../../services/surveyLinkApi';
@@ -68,7 +70,7 @@ const INSURED_ROWS = [
     [FaShieldAlt, '#0284C7', '#BAE6FD', 'Insurance Co', 'insuranceCompany'],
 ];
 
-const CARD = { background: '#DAF0FE', borderRadius: 10, padding: '16px 14px 10px', marginBottom: 16 };
+const CARD = { ...fxCard, padding: '16px 14px 10px', marginBottom: 16 };
 
 const VehicleInformationPage = () => {
     usePageLoading();
@@ -145,82 +147,68 @@ const VehicleInformationPage = () => {
     };
 
     return (
-        <div className="min-h-screen flex flex-col" style={{ background: '#fff' }}>
-            <AppHeader />
+        <div className="min-h-screen flex flex-col" style={{ background: FX.pageGradient }}>
+          <div style={{ width: '100%', maxWidth: 480, margin: '0 auto', display: 'flex', flexDirection: 'column', flex: 1 }}>
+            {/* Baked Flutter header */}
+            <FlutterHeader src={hdrVehicle} onBack={() => navigate(-1)} />
 
-            {/* Title bar */}
-            <div style={{ background: '#00A0FE', padding: '4px 16px 16px', display: 'flex', alignItems: 'center', gap: 14 }}>
-                <button
-                    type="button"
-                    onClick={() => navigate(-1)}
-                    aria-label="Back"
-                    style={{ background: 'none', border: 'none', color: '#fff', fontSize: 30, lineHeight: 1, cursor: 'pointer', padding: 0 }}
-                >
-                    ‹
-                </button>
-                <div>
-                    <p style={{ margin: 0, color: '#fff', fontSize: 24, fontWeight: 500, lineHeight: 1.2 }}>Vehicle Information</p>
-                    <p style={{ margin: '2px 0 0', color: '#fff', fontSize: 14 }}>Upload All Required Documents</p>
-                </div>
-            </div>
-
-            <div style={{ flex: 1, padding: '20px 16px 24px' }}>
+            <div style={{ flex: 1, padding: '16px 16px 24px' }}>
                 {/* Vehicle photos strip */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-                    <span style={{ fontSize: 12, color: '#111827' }}>Vehicle Photos</span>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: FX.textWhite }}>Vehicle Photos</span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                        <button type="button" onClick={() => scroll(-1)} aria-label="Previous" style={{ background: 'none', border: 'none', fontSize: 22, fontWeight: 700, lineHeight: 1, cursor: 'pointer', padding: 0 }}>‹</button>
-                        <button type="button" onClick={() => scroll(1)} aria-label="Next" style={{ background: 'none', border: 'none', fontSize: 22, fontWeight: 700, lineHeight: 1, cursor: 'pointer', padding: 0 }}>›</button>
-                        <span style={{ fontSize: 12, color: '#111827' }}>Swipe</span>
+                        <button type="button" onClick={() => scroll(-1)} aria-label="Previous" style={{ background: 'none', border: 'none', color: FX.glow, fontSize: 22, fontWeight: 700, lineHeight: 1, cursor: 'pointer', padding: 0 }}>‹</button>
+                        <button type="button" onClick={() => scroll(1)} aria-label="Next" style={{ background: 'none', border: 'none', color: FX.glow, fontSize: 22, fontWeight: 700, lineHeight: 1, cursor: 'pointer', padding: 0 }}>›</button>
+                        <span style={{ fontSize: 12, color: FX.textFaint }}>Swipe</span>
                     </span>
                 </div>
-                <div ref={scroller} style={{ display: 'flex', gap: 20, overflowX: 'auto', scrollbarWidth: 'none', marginBottom: 30 }}>
+                <div ref={scroller} style={{ display: 'flex', gap: 14, overflowX: 'auto', scrollbarWidth: 'none', marginBottom: 24 }}>
                     {photos.length ? (
                         photos.map((src, i) => (
-                            <img key={i} src={src} alt={`Vehicle ${i + 1}`} style={{ width: 87, height: 87, flexShrink: 0, objectFit: 'cover', borderRadius: 8, background: '#F1F5F9' }} />
+                            <img key={i} src={src} alt={`Vehicle ${i + 1}`} style={{ width: 87, height: 87, flexShrink: 0, objectFit: 'cover', borderRadius: 10, background: FX.cardBottom, border: `1px solid ${FX.borderSoft}` }} />
                         ))
                     ) : (
-                        <p style={{ margin: 0, fontSize: 12, color: '#64748B' }}>No photos captured yet.</p>
+                        <p style={{ margin: 0, fontSize: 12, color: FX.textFaint }}>No photos captured yet.</p>
                     )}
                 </div>
 
                 {/* Vehicle Details */}
                 <div style={CARD}>
-                    <p style={{ margin: '0 0 14px', fontSize: 14, fontWeight: 600, color: '#111827' }}>Vehicle Details</p>
+                    <p style={{ margin: '0 0 14px', fontSize: 14, fontWeight: 700, color: FX.glow }}>Vehicle Details</p>
                     {VEHICLE_ROWS.map(([emoji, label, key]) => (
                         <div key={key} style={{ display: 'flex', alignItems: 'center', minHeight: 35 }}>
-                            <span style={{ width: 54, fontSize: 24, lineHeight: 1 }} aria-hidden="true">{emoji}</span>
-                            <span style={{ flex: '0 0 46%', fontSize: 14, fontWeight: 600, color: '#111827' }}>{label}</span>
-                            <span style={{ flex: 1, minWidth: 0, fontSize: 14, color: details[key] === 'N/A' ? '#9CA3AF' : '#111827', overflowWrap: 'anywhere' }}>{details[key]}</span>
+                            <span style={{ width: 54, fontSize: 22, lineHeight: 1 }} aria-hidden="true">{emoji}</span>
+                            <span style={{ flex: '0 0 46%', fontSize: 13.5, fontWeight: 600, color: FX.textMuted }}>{label}</span>
+                            <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 600, color: details[key] === 'N/A' ? FX.textFaint : FX.textWhite, overflowWrap: 'anywhere' }}>{details[key]}</span>
                         </div>
                     ))}
                 </div>
 
                 {/* Insured Details */}
                 <div style={CARD}>
-                    <p style={{ margin: '0 0 14px', fontSize: 14, fontWeight: 600, color: '#111827' }}>Insured Details</p>
+                    <p style={{ margin: '0 0 14px', fontSize: 14, fontWeight: 700, color: FX.glow }}>Insured Details</p>
                     {INSURED_ROWS.map(([Icon, color, bg, label, key]) => (
                         <div key={key} style={{ display: 'flex', alignItems: 'center', minHeight: 37 }}>
                             <span style={{ width: 54, display: 'flex', alignItems: 'center' }}>
-                                <span style={{ width: 25, height: 25, borderRadius: '50%', background: bg, border: `1px solid ${color}`, color, fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <span style={{ width: 28, height: 28, borderRadius: '50%', background: color + '22', border: `1px solid ${color}`, color, fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 10px -3px ${color}` }}>
                                     <Icon />
                                 </span>
                             </span>
-                            <span style={{ flex: '0 0 38%', fontSize: 14, fontWeight: 600, color: '#111827' }}>{label}</span>
-                            <span style={{ flex: 1, minWidth: 0, fontSize: 14, color: details[key] === 'N/A' ? '#9CA3AF' : '#111827', overflowWrap: 'anywhere' }}>{details[key]}</span>
+                            <span style={{ flex: '0 0 38%', fontSize: 13.5, fontWeight: 600, color: FX.textMuted }}>{label}</span>
+                            <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 600, color: details[key] === 'N/A' ? FX.textFaint : FX.textWhite, overflowWrap: 'anywhere' }}>{details[key]}</span>
                         </div>
                     ))}
                 </div>
 
                 {submitting || submitError ? (
-                    <p style={{ fontSize: 13, margin: '0 0 10px', textAlign: 'center', color: submitError ? '#B91C1C' : '#111827' }}>{submitError || submitting}</p>
+                    <p style={{ fontSize: 13, margin: '0 0 10px', textAlign: 'center', color: submitError ? '#FCA5A5' : FX.textMuted }}>{submitError || submitting}</p>
                 ) : null}
-                <div style={{ display: 'flex', gap: 20, marginTop: 26 }}>
+                <div style={{ display: 'flex', gap: 14, marginTop: 20 }}>
                     <button
                         type="button"
                         onClick={handleRestart}
                         disabled={!!submitting}
-                        style={{ flex: 1, height: 52, border: 'none', borderRadius: 7, background: '#E3F1FD', color: '#0EA5E9', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}
+                        style={{ flex: 1, height: 52, borderRadius: 12, background: 'transparent', color: FX.textWhite, border: `1.5px solid ${FX.border}`, fontSize: 15, fontWeight: 700, cursor: 'pointer' }}
                     >
                         Restart Survey
                     </button>
@@ -228,12 +216,13 @@ const VehicleInformationPage = () => {
                         type="button"
                         onClick={handleSubmit}
                         disabled={!!submitting}
-                        style={{ flex: 1, height: 52, border: 'none', borderRadius: 7, background: '#01A0FE', color: '#fff', fontSize: 16, fontWeight: 600, cursor: 'pointer', opacity: submitting ? 0.7 : 1 }}
+                        style={{ flex: 1, height: 52, border: 'none', borderRadius: 12, background: FX.btnGradient, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', opacity: submitting ? 0.7 : 1, boxShadow: `0 8px 20px -6px ${FX.btnGlow}` }}
                     >
                         {submitting ? 'Submitting...' : 'Submit Survey'}
                     </button>
                 </div>
             </div>
+          </div>
         </div>
     );
 };
