@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaCheckCircle } from 'react-icons/fa';
-import AppHeader from '../../../../components/common/AppHeader';
-import { FX } from '../../../../constants/flutterTheme';
+import { FaCheck, FaPlus, FaCamera, FaImages, FaExclamationCircle, FaShieldAlt } from 'react-icons/fa';
+import FlutterHeader from '../../../../components/common/FlutterHeader';
+import hdrDamage from '../../../../assets/hero/hdr_damage.png';
+import { FX, fxCard } from '../../../../constants/flutterTheme';
 import DocumentCameraModal from '../../../../components/modals/DocumentCameraModal';
 import { stampImageUrl } from '../../../../utils/photoStamp';
 import { COLORS as THEME } from '../../../../constants/theme';
@@ -23,21 +24,34 @@ const TOTAL_EXPECTED = 12;
 // ── Status badge ──────────────────────────────────────────────────────────
 const Badge = ({ status }) => {
     const cfg = {
-        required: { label: 'Required', bg: '#FEE2E2', color: '#EF4444', border: '#EF4444' },
-        submitted: { label: 'Submitted', bg: '#DCFCE7', color: '#16A34A', border: '#16A34A' },
-        pending: { label: 'Pending', bg: '#FEE2E2', color: '#EF4444', border: '#EF4444' },
+        required: { label: 'Required', bg: 'linear-gradient(90deg,#F97316,#EF4444)', icon: <FaExclamationCircle /> },
+        submitted: { label: 'Submitted', bg: 'linear-gradient(90deg,#16A34A,#22C55E)', icon: <FaCheck /> },
+        pending: { label: 'Pending', bg: 'linear-gradient(90deg,#F97316,#EF4444)', icon: <FaExclamationCircle /> },
     }[status] || {};
     return (
         <span style={{
-            padding: '4px 14px', borderRadius: 99,
-            background: cfg.bg, color: cfg.color,
-            border: `1.5px solid ${cfg.border}`,
-            fontSize: 12, fontWeight: 600, letterSpacing: 0.2,
+            padding: '4px 11px', borderRadius: 99,
+            background: cfg.bg, color: '#fff',
+            display: 'inline-flex', alignItems: 'center', gap: 5,
+            fontSize: 12, fontWeight: 700,
+            boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
         }}>
-            {cfg.label}
+            {cfg.icon}{cfg.label}
         </span>
     );
 };
+
+// ── Glowing green check circle ──────────────────────────────────────────────
+const CheckCircle = () => (
+    <div style={{
+        width: 30, height: 30, borderRadius: 99, flexShrink: 0,
+        background: 'linear-gradient(90deg,#16A34A,#22C55E)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        boxShadow: '0 0 10px rgba(34,197,94,0.7)',
+    }}>
+        <FaCheck style={{ color: '#fff', fontSize: 14 }} />
+    </div>
+);
 
 const RepairSubmissionPage = () => {
     usePageLoading();
@@ -135,53 +149,56 @@ const RepairSubmissionPage = () => {
         navigate(ROUTES.CLAIM_START, { replace: true });
     };
 
+    const captureBtn = {
+        flex: 1, padding: '14px 0',
+        background: FX.btnGradient, color: '#fff',
+        border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+        boxShadow: `0 0 12px ${FX.glow}`,
+    };
+    const galleryBtn = {
+        flex: 1, padding: '14px 0',
+        background: 'rgba(255,255,255,0.06)', color: FX.glow,
+        border: `1.5px solid ${FX.border}`, borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+    };
+
     return (
         <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: FX.pageGradient }}>
             {/* ── Header ── */}
-            <AppHeader dark />
-
-            {/* ── Title bar ── */}
-            <div style={{ background: COLORS.bgPageTitle, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
-                <button
-                    onClick={() => navigate(-1)}
-                    style={{ background: 'none', border: 'none', color: '#fff', fontSize: 24, cursor: 'pointer', padding: 0, lineHeight: 1 }}
-                >
-                    ‹
-                </button>
-                <span style={{ color: '#fff', fontWeight: 800, fontSize: 22 }}>Add Damage Photos</span>
-            </div>
+            <FlutterHeader src={hdrDamage} onBack={() => navigate(-1)} />
 
             {/* ── Scrollable body ── */}
-            <div style={{ flex: 1, overflowY: 'auto', padding: '18px 16px 100px', maxWidth: 480, width: '100%', margin: '0 auto', background: 'transparent' }}>
+            <div style={{ flex: 1, overflowY: 'auto', padding: '18px 16px 24px', maxWidth: 480, width: '100%', margin: '0 auto', background: 'transparent' }}>
 
-                {/* Progress bar */}
-                <div style={{ marginBottom: 20 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                        <span style={{ fontSize: 13, color: COLORS.textSecondary }}>No of photos uploaded</span>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: COLORS.textPrimary }}>{uploadedCount}</span>
+                {/* Progress card */}
+                <div style={{ ...fxCard, padding: '14px 14px', marginBottom: 16 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+                        <div style={{
+                            width: 40, height: 40, borderRadius: 10, flexShrink: 0,
+                            background: FX.btnGradient, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            boxShadow: `0 0 12px ${FX.glow}`,
+                        }}>
+                            <FaCamera style={{ color: '#fff', fontSize: 18 }} />
+                        </div>
+                        <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: COLORS.textPrimary }}>No of photos uploaded</span>
+                        <span style={{ fontSize: 15, fontWeight: 800, color: FX.glow }}>{uploadedCount}</span>
                     </div>
                     <div style={{ height: 7, background: 'rgba(255,255,255,0.12)', borderRadius: 99, overflow: 'hidden' }}>
                         <div style={{
-                            height: '100%',
-                            width: `${progress}%`,
-                            background: COLORS.primary,
-                            borderRadius: 99,
-                            transition: 'width 0.4s ease',
+                            height: '100%', width: `${progress}%`,
+                            background: FX.btnGradient, borderRadius: 99, transition: 'width 0.4s ease',
+                            boxShadow: `0 0 10px ${FX.glow}`,
                         }} />
                     </div>
                 </div>
 
                 {/* ── Under repair / Reinspection photo card ── */}
-                <div style={{
-                    background: '#EFF6FF',
-                    borderRadius: 16,
-                    padding: '16px 16px 18px',
-                    marginBottom: 14,
-                }}>
+                <div style={{ ...fxCard, padding: '16px 16px 18px', marginBottom: 14 }}>
                     {/* Row: icon + label + badge */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, gap: 8 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <FaCheckCircle style={{ fontSize: 20, color: '#22C55E' }} />
+                            <CheckCircle />
                             <span style={{ fontWeight: 700, fontSize: 15, color: COLORS.textPrimary }}>
                                 Under repair/Reinspection photo
                             </span>
@@ -202,26 +219,8 @@ const RepairSubmissionPage = () => {
 
                     {/* Camera / Gallery buttons */}
                     <div style={{ display: 'flex', gap: 12 }}>
-                        <button
-                            onClick={handleReinspectionCamera}
-                            style={{
-                                flex: 1, padding: '14px 0',
-                                background: COLORS.btnPrimary, color: '#fff',
-                                border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
-                            }}
-                        >
-                            Camera
-                        </button>
-                        <button
-                            onClick={handleReinspectionGallery}
-                            style={{
-                                flex: 1, padding: '14px 0',
-                                background: 'rgba(255,255,255,0.06)', color: COLORS.primary,
-                                border: `2px solid ${COLORS.primary}`, borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
-                            }}
-                        >
-                            Gallery
-                        </button>
+                        <button onClick={handleReinspectionCamera} style={captureBtn}><FaCamera /> Camera</button>
+                        <button onClick={handleReinspectionGallery} style={galleryBtn}><FaImages /> Gallery</button>
                     </div>
                 </div>
 
@@ -230,20 +229,32 @@ const RepairSubmissionPage = () => {
                     onClick={handleTakeMore}
                     style={{
                         width: '100%', padding: '15px 0',
-                        background: COLORS.btnPrimary, color: '#fff',
+                        background: FX.btnGradient, color: '#fff',
                         border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
-                        marginBottom: 20,
+                        marginBottom: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+                        boxShadow: `0 0 14px ${FX.glow}`,
                     }}
                 >
-                    Take More Photos
+                    <FaPlus /> Take More Photos
                 </button>
 
                 {/* Extra photos grid */}
                 {extraPhotos.length > 0 && (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
                         {extraPhotos.map((src, i) => (
-                            <img key={i} src={src} alt={`extra-${i}`}
-                                style={{ width: 78, height: 78, objectFit: 'cover', borderRadius: 8 }} />
+                            <div key={i} style={{ position: 'relative', width: 78, height: 78 }}>
+                                <img src={src} alt={`extra-${i}`}
+                                    style={{ width: 78, height: 78, objectFit: 'cover', borderRadius: 8 }} />
+                                <div style={{
+                                    position: 'absolute', top: 4, right: 4,
+                                    width: 20, height: 20, borderRadius: 99,
+                                    background: 'linear-gradient(90deg,#16A34A,#22C55E)',
+                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                    boxShadow: '0 0 8px rgba(34,197,94,0.8)',
+                                }}>
+                                    <FaCheck style={{ color: '#fff', fontSize: 10 }} />
+                                </div>
+                            </div>
                         ))}
                     </div>
                 )}
@@ -254,15 +265,10 @@ const RepairSubmissionPage = () => {
                 </p>
 
                 {/* ── Repair bill card ── */}
-                <div style={{
-                    background: '#EFF6FF',
-                    borderRadius: 16,
-                    padding: '16px 16px 18px',
-                    marginBottom: 16,
-                }}>
+                <div style={{ ...fxCard, padding: '16px 16px 18px', marginBottom: 16 }}>
                     {/* Row: green tick + badge */}
-                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20 }}>
-                        <FaCheckCircle style={{ fontSize: 20, color: '#22C55E' }} />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
+                        <CheckCircle />
                         <Badge status={billStatus} />
                     </div>
 
@@ -279,41 +285,38 @@ const RepairSubmissionPage = () => {
 
                     {/* Camera / Gallery buttons */}
                     <div style={{ display: 'flex', gap: 12 }}>
-                        <button
-                            onClick={handleBillCamera}
-                            style={{
-                                flex: 1, padding: '14px 0',
-                                background: COLORS.btnPrimary, color: '#fff',
-                                border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
-                            }}
-                        >
-                            Camera
-                        </button>
-                        <button
-                            onClick={handleBillGallery}
-                            style={{
-                                flex: 1, padding: '14px 0',
-                                background: 'rgba(255,255,255,0.06)', color: COLORS.primary,
-                                border: `2px solid ${COLORS.primary}`, borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
-                            }}
-                        >
-                            Gallery
-                        </button>
+                        <button onClick={handleBillCamera} style={captureBtn}><FaCamera /> Camera</button>
+                        <button onClick={handleBillGallery} style={galleryBtn}><FaImages /> Gallery</button>
                     </div>
+                </div>
+
+                {/* ── Photo Tips ── */}
+                <div style={{ ...fxCard, padding: '14px 14px', marginBottom: 4 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+                        <span style={{ fontSize: 16 }}>💡</span>
+                        <span style={{ fontWeight: 700, fontSize: 14, color: COLORS.textPrimary }}>Photo Tips</span>
+                    </div>
+                    {[
+                        'Capture clear and well-lit photos',
+                        'Include all sides of the vehicle',
+                        'Avoid blurry images',
+                    ].map((t) => (
+                        <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                            <FaCheck style={{ color: '#22C55E', fontSize: 12, flexShrink: 0 }} />
+                            <span style={{ fontSize: 13, color: COLORS.textSecondary }}>{t}</span>
+                        </div>
+                    ))}
                 </div>
             </div>
 
             {/* ── Fixed Submit button ── */}
             <div style={{
-                // position: 'fixed', bottom: 0, left: 0, right: 0,
                 background: 'rgba(255,255,255,0.06)',
                 padding: '12px 16px',
-                // boxShadow: '0 -2px 12px rgba(0,0,0,0.08)',
-                maxWidth: 448,
-                // margin: '0 auto',
+                maxWidth: 480, width: '100%', margin: '0 auto', boxSizing: 'border-box',
             }}>
                 {sending || sendError ? (
-                    <p style={{ margin: '0 0 8px', textAlign: 'center', fontSize: 13, color: sendError ? '#B91C1C' : COLORS.textPrimary }}>{sendError || sending}</p>
+                    <p style={{ margin: '0 0 8px', textAlign: 'center', fontSize: 13, color: sendError ? '#FCA5A5' : COLORS.textPrimary }}>{sendError || sending}</p>
                 ) : null}
                 <button
                     onClick={handleSubmit}
@@ -321,12 +324,19 @@ const RepairSubmissionPage = () => {
                     style={{
                         opacity: sending ? 0.7 : 1,
                         width: '100%', padding: '16px 0',
-                        background: COLORS.btnPrimary, color: '#fff',
+                        background: FX.btnGradient, color: '#fff',
                         border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer',
+                        boxShadow: `0 0 16px ${FX.glow}`,
                     }}
                 >
                     Submit
                 </button>
+
+                {/* Drive Safe · Insure Smart */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14, opacity: 0.85 }}>
+                    <FaShieldAlt style={{ color: FX.glow, fontSize: 14 }} />
+                    <span style={{ fontSize: 12, fontWeight: 600, color: COLORS.textSecondary, letterSpacing: 0.3 }}>Drive Safe · Insure Smart</span>
+                </div>
             </div>
 
             {/* Live camera for the reinspection photo / repair bill */}
