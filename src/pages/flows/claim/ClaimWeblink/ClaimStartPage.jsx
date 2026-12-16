@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import AppHeader from '../../../../components/common/AppHeader';
+import FlutterHeader from '../../../../components/common/FlutterHeader';
+import hdrClaimStart from '../../../../assets/hero/hdr_claim_start.png';
 import { FX, fxCard } from '../../../../constants/flutterTheme';
 import { ROUTES } from './routes';
 import { usePageLoading } from '../../../../hooks/usePageLoading';
@@ -112,7 +113,7 @@ const ClaimStartPage = () => {
         <div style={{ minHeight: '100dvh', background: FX.pageGradient, display: 'flex', flexDirection: 'column' }}>
             <div style={{ width: '100%', maxWidth: 480, margin: '0 auto', display: 'flex', flexDirection: 'column', flex: 1 }}>
                 {/* Header (real insurer branding) */}
-                <AppHeader dark />
+                <FlutterHeader src={hdrClaimStart} />
 
                 {/* Title Section */}
                 <div style={{ padding: '6px 16px', textAlign: 'center' }}>

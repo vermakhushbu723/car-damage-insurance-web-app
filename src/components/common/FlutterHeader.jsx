@@ -12,21 +12,23 @@ const FlutterHeader = ({ src, onBack }) => (
         paddingTop: 'max(env(safe-area-inset-top, 0px), 18px)',
     }}>
         <img src={src} alt="" style={{ display: 'block', width: '100%', height: 'auto' }} />
-        <button
-            type="button"
-            aria-label="Back"
-            onClick={onBack}
-            style={{
-                position: 'absolute',
-                left: 0,
-                bottom: 0,
-                width: '22%',
-                height: '42%',
-                background: 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-            }}
-        />
+        {onBack && (
+            <button
+                type="button"
+                aria-label="Back"
+                onClick={onBack}
+                style={{
+                    position: 'absolute',
+                    left: 0,
+                    bottom: 0,
+                    width: '22%',
+                    height: '42%',
+                    background: 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                }}
+            />
+        )}
     </div>
 );
 
