@@ -6,7 +6,11 @@ import React from 'react';
  * over the baked back arrow (bottom-left) so navigation keeps working.
  */
 const FlutterHeader = ({ src, onBack }) => (
-    <div style={{ position: 'relative', width: '100%' }}>
+    <div style={{
+        position: 'relative', width: '100%',
+        background: '#010D27',
+        paddingTop: 'max(env(safe-area-inset-top, 0px), 18px)',
+    }}>
         <img src={src} alt="" style={{ display: 'block', width: '100%', height: 'auto' }} />
         <button
             type="button"

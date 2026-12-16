@@ -151,16 +151,13 @@ const RepairSubmissionPage = () => {
 
     const captureBtn = {
         flex: 1, padding: '14px 0',
-        background: FX.btnGradient, color: '#fff',
+        background: '#01A0FE', color: '#fff',
         border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
-        boxShadow: `0 0 12px ${FX.glow}`,
     };
     const galleryBtn = {
         flex: 1, padding: '14px 0',
-        background: 'rgba(255,255,255,0.06)', color: FX.glow,
-        border: `1.5px solid ${FX.border}`, borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+        background: 'transparent', color: '#3B82F6',
+        border: '2px solid #3B82F6', borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
     };
 
     return (
@@ -219,8 +216,8 @@ const RepairSubmissionPage = () => {
 
                     {/* Camera / Gallery buttons */}
                     <div style={{ display: 'flex', gap: 12 }}>
-                        <button onClick={handleReinspectionCamera} style={captureBtn}><FaCamera /> Camera</button>
-                        <button onClick={handleReinspectionGallery} style={galleryBtn}><FaImages /> Gallery</button>
+                        <button onClick={handleReinspectionCamera} style={captureBtn}>Camera</button>
+                        <button onClick={handleReinspectionGallery} style={galleryBtn}>Gallery</button>
                     </div>
                 </div>
 
@@ -229,13 +226,12 @@ const RepairSubmissionPage = () => {
                     onClick={handleTakeMore}
                     style={{
                         width: '100%', padding: '15px 0',
-                        background: FX.btnGradient, color: '#fff',
+                        background: '#01A0FE', color: '#fff',
                         border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer',
-                        marginBottom: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                        boxShadow: `0 0 14px ${FX.glow}`,
+                        marginBottom: 20,
                     }}
                 >
-                    <FaPlus /> Take More Photos
+                    Take More Photos
                 </button>
 
                 {/* Extra photos grid */}
@@ -285,8 +281,8 @@ const RepairSubmissionPage = () => {
 
                     {/* Camera / Gallery buttons */}
                     <div style={{ display: 'flex', gap: 12 }}>
-                        <button onClick={handleBillCamera} style={captureBtn}><FaCamera /> Camera</button>
-                        <button onClick={handleBillGallery} style={galleryBtn}><FaImages /> Gallery</button>
+                        <button onClick={handleBillCamera} style={captureBtn}>Camera</button>
+                        <button onClick={handleBillGallery} style={galleryBtn}>Gallery</button>
                     </div>
                 </div>
 
@@ -324,9 +320,8 @@ const RepairSubmissionPage = () => {
                     style={{
                         opacity: sending ? 0.7 : 1,
                         width: '100%', padding: '16px 0',
-                        background: FX.btnGradient, color: '#fff',
+                        background: '#01A0FE', color: '#fff',
                         border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700, cursor: 'pointer',
-                        boxShadow: `0 0 16px ${FX.glow}`,
                     }}
                 >
                     Submit
